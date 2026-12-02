@@ -1,51 +1,50 @@
 import type { BottomTabBarButtonProps, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { floatingTabBar } from '../../navigation/tabBar';
 import { colors } from '../../theme/colors';
 import { AppText as Text } from './AppText';
 import { GlassSurface } from './GlassSurface';
+import { liquidSprings, useReduceMotionRef } from './liquidMotion';
 import { Pressable } from './Pressable';
 
 const lensInset = 4;
 
 /**
- * Barra de abas no estilo liquid glass do iOS 26: cápsula de vidro flutuante e uma "lente"
- * que desliza até a aba escolhida, esticando um pouco no caminho.
+ * Barra de abas no estilo liquid glass: cápsula de vidro flutuante e uma "lente" que viaja até a
+ * aba escolhida. Na partida a lente ganha um impulso que a alarga e achata; largura e altura
+ * voltam com molas diferentes (bilalgursen/liquid-glass), então ela chega balançando como uma gota.
  */
 export function LiquidTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
   const [width, setWidth] = useState(0);
   const count = state.routes.length;
   const itemWidth = width / count;
   const position = useRef(new Animated.Value(state.index)).current;
-  const stretch = useRef(new Animated.Value(0)).current;
-  const reduceMotion = useRef(false);
+  const scaleX = useRef(new Animated.Value(1)).current;
+  const scaleY = useRef(new Animated.Value(1)).current;
+  const previousIndex = useRef(state.index);
+  const reduceMotion = useReduceMotionRef();
 
   useEffect(() => {
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => { reduceMotion.current = value; });
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { reduceMotion.current = value; }).catch(() => undefined);
-    return () => subscription.remove();
-  }, []);
-
-  useEffect(() => {
-    if (reduceMotion.current) { position.setValue(state.index); return; }
+    const distance = Math.abs(state.index - previousIndex.current);
+    previousIndex.current = state.index;
+    if (reduceMotion.current || distance === 0) { position.setValue(state.index); return; }
+    // Quanto mais longe a aba, mais forte o impulso, com teto. Uma aba de distância: pico de ~18% na
+    // largura e ~10% a menos na altura.
+    const kick = Math.min(4 + distance * 1.2, 6.5);
     const animation = Animated.parallel([
-      Animated.spring(position, { toValue: state.index, damping: 17, stiffness: 210, mass: 0.9, useNativeDriver: true }),
-      Animated.sequence([
-        Animated.timing(stretch, { toValue: 1, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.spring(stretch, { toValue: 0, damping: 11, stiffness: 190, useNativeDriver: true }),
-      ]),
+      Animated.spring(position, { toValue: state.index, ...liquidSprings.press, useNativeDriver: true }),
+      Animated.spring(scaleX, { toValue: 1, velocity: kick, ...liquidSprings.swellX, useNativeDriver: true }),
+      Animated.spring(scaleY, { toValue: 1, velocity: -kick * 0.37, ...liquidSprings.swellY, useNativeDriver: true }),
     ]);
     animation.start();
     return () => animation.stop();
-  }, [state.index, position, stretch]);
+  }, [state.index, position, scaleX, scaleY, reduceMotion]);
 
   const translateX = count > 1 && itemWidth > 0
     ? position.interpolate({ inputRange: [0, count - 1], outputRange: [0, (count - 1) * itemWidth] })
     : 0;
-  const scaleX = stretch.interpolate({ inputRange: [0, 1], outputRange: [1, 1.22] });
-  const scaleY = stretch.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] });
 
   return <View pointerEvents="box-none" style={[styles.container, { bottom: insets.bottom + floatingTabBar.gap }]}>
     <GlassSurface radius={floatingTabBar.radius} style={styles.bar}>

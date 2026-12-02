@@ -18,6 +18,7 @@ import { MenuRow } from '../components/ui/MenuRow';
 import { AppButton } from '../components/ui/AppButton';
 import { AppTextInput } from '../components/ui/AppTextInput';
 import { GlassSurface } from '../components/ui/GlassSurface';
+import { useGlassSwell } from '../components/ui/liquidMotion';
 import { useTabBarClearance } from '../navigation/tabBar';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
@@ -49,6 +50,8 @@ export function HomeScreen() {
   const [cityError, setCityError] = useState('');
   const [searchingCity, setSearchingCity] = useState(false);
   const mapBlurTarget = useRef<View>(null);
+  const searchSwell = useGlassSwell({ widen: 0.02, flatten: 0.04 });
+  const bellSwell = useGlassSwell();
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarClearance();
   const [locationLabel, setLocationLabel] = useState('Localização atual');
@@ -273,8 +276,8 @@ export function HomeScreen() {
         <RegionalMap html={mapHtml} onSelectCity={(city, state) => navigation.navigate('CityProfessionals', { city, state })} />
       </BlurTargetView>
       <View style={[styles.mapOverlay, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <GlassSurface radius={22} blurTarget={mapBlurTarget} style={styles.searchCard}>
-          <Pressable feedback="opacity" accessibilityLabel="Buscar serviço ou profissional" onPress={() => navigation.navigate('Services')} style={styles.searchRow}>
+        <GlassSurface radius={22} blurTarget={mapBlurTarget} style={[styles.searchCard, searchSwell.style]}>
+          <Pressable feedback="opacity" accessibilityLabel="Buscar serviço ou profissional" onPressIn={searchSwell.onPressIn} onPressOut={searchSwell.onPressOut} onPress={() => navigation.navigate('Services')} style={styles.searchRow}>
             <View style={styles.searchIconBox}><AppIcon name="search" size={20} color={colors.white} weight="bold" /></View>
             <Text style={styles.searchPlaceholder} numberOfLines={1}>Qual serviço você precisa?</Text>
           </Pressable>
@@ -284,8 +287,8 @@ export function HomeScreen() {
             <Pressable feedback="opacity" accessibilityLabel="Alterar cidade" hitSlop={10} onPress={() => { setCityError(''); setCityPickerVisible(true); }} style={styles.changeChip}><Text style={styles.changeText}>Alterar</Text></Pressable>
           </View>
         </GlassSurface>
-        <GlassSurface radius={24} blurTarget={mapBlurTarget}>
-          <Pressable feedback="opacity" accessibilityLabel="Abrir notificações" onPress={() => navigation.navigate('Notifications')} style={styles.notificationButton}><AppIcon name="bell" size={21} color={colors.text} />{unreadCount > 0 && <View style={styles.notificationDot} />}</Pressable>
+        <GlassSurface radius={24} blurTarget={mapBlurTarget} style={bellSwell.style}>
+          <Pressable feedback="opacity" accessibilityLabel="Abrir notificações" onPressIn={bellSwell.onPressIn} onPressOut={bellSwell.onPressOut} onPress={() => navigation.navigate('Notifications')} style={styles.notificationButton}><AppIcon name="bell" size={21} color={colors.text} />{unreadCount > 0 && <View style={styles.notificationDot} />}</Pressable>
         </GlassSurface>
       </View>
       <Animated.View style={[styles.exploreButtonContainer, { top: Animated.subtract(sheetTop, 76) }]}>
