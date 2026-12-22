@@ -37,9 +37,9 @@ function matteMark() {
 function tileMarkup() {
   return `<defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${brand.tileTop}"/><stop offset="1" stop-color="${brand.tileBase}"/></linearGradient></defs><rect width="512" height="512" fill="url(#tile)"/>`;
 }
-// Drawn wordmark: single-stroke letters with a small house inside the "o".
-function wordmarkMarkup(letters, house) {
-  return `<g fill="none" stroke="${letters}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><path d="M40 62V260M40 190A49 49 0 0 1 138 190V260"/></g><g transform="translate(12 0)"><circle cx="244" cy="200" r="60"/></g><g transform="translate(24 0)"><path d="M350 260V186L400 142L450 186V260M450 186L500 142L550 186V260"/></g><g transform="translate(36 0)"><path d="M596 200H716A60 60 0 1 0 698 243"/></g><g transform="translate(48 0)"><path d="M764 200H884A60 60 0 1 0 866 243"/></g><g transform="translate(60 0)"><circle cx="988" cy="200" r="60"/></g><g transform="translate(60 0)"><path d="M1048 142V260"/></g><g transform="translate(72 0)"><path d="M1180 166C1170 147 1152 141 1134 141C1108 141 1093 154 1093 171C1093 214 1185 187 1185 230C1185 248 1166 259 1138 259C1116 259 1099 252 1089 235"/></g><g transform="translate(84 0)"><path d="M1226 142V204A32 32 0 0 0 1290 204M1290 142V262C1290 322 1240 330 1222 306"/></g></g><path transform="translate(12 0)" d="M244 176L265 195V221H223V195Z" fill="${house}" stroke="${house}" stroke-width="8" stroke-linejoin="round"/>`;
+// Drawn wordmark: single-stroke letters.
+function wordmarkMarkup(letters) {
+  return `<g fill="none" stroke="${letters}" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><path d="M40 62V260M40 190A49 49 0 0 1 138 190V260"/></g><g transform="translate(12 0)"><circle cx="244" cy="200" r="60"/></g><g transform="translate(24 0)"><path d="M350 260V186L400 142L450 186V260M450 186L500 142L550 186V260"/></g><g transform="translate(36 0)"><path d="M596 200H716A60 60 0 1 0 698 243"/></g><g transform="translate(48 0)"><path d="M764 200H884A60 60 0 1 0 866 243"/></g><g transform="translate(60 0)"><circle cx="988" cy="200" r="60"/></g><g transform="translate(60 0)"><path d="M1048 142V260"/></g><g transform="translate(72 0)"><path d="M1180 166C1170 147 1152 141 1134 141C1108 141 1093 154 1093 171C1093 214 1185 187 1185 230C1185 248 1166 259 1138 259C1116 259 1099 252 1089 235"/></g><g transform="translate(84 0)"><path d="M1226 142V204A32 32 0 0 0 1290 204M1290 142V262C1290 322 1240 330 1222 306"/></g></g>`;
 }
 const wordmarkBox = '19 41 1376 303';
 function svgDocument(content, viewBox = '0 0 512 512') {
@@ -74,10 +74,10 @@ async function prepareBrandAssets() {
   await exportPng('splash-icon.png', svgDocument(matteMark(), '56 60 400 400'), 1024);
   await exportPng('notificationIcon.png', svgDocument(symbolMarkup(colors.white), '76 76 360 360'), 96);
 
-  const wordmark = svgDocument(wordmarkMarkup(colors.primary, '#5FA3A9'), wordmarkBox);
+  const wordmark = svgDocument(wordmarkMarkup(colors.primary), wordmarkBox);
   fs.writeFileSync(path.join(projectRoot, 'assets/brand/wordmark.svg'), wordmark);
   await exportWordmark('wordmark.png', wordmark);
-  await exportWordmark('wordmarkLight.png', svgDocument(wordmarkMarkup(colors.white, brand.houseTop), wordmarkBox));
+  await exportWordmark('wordmarkLight.png', svgDocument(wordmarkMarkup(colors.white), wordmarkBox));
 
   const fontPath = path.join(projectRoot, 'node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf');
   const fontBytes = fs.readFileSync(fontPath);
