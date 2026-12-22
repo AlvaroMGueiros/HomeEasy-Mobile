@@ -20,6 +20,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { TimePickerField } from '../components/ui/TimePickerField';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { OrderDetail, Service, ServiceRequest, UserProfile } from '../types/api';
 import { uploadMedia } from '../utils/media-upload';
 import { choosePhotos } from '../utils/photo-picker';
@@ -29,7 +30,7 @@ import { formatCurrency } from '../utils/currency';
 import { resolveServiceAnswerDetails } from '../utils/serviceRequestForm';
 import { resolveEnumLabel } from '../utils/status';
 
-const requestStepLabels = { [RequestStep.Details]: '1 de 3 · Serviço e fotos', [RequestStep.Appointment]: '2 de 3 · Local e data', [RequestStep.Review]: '3 de 3 · Revisar pedido' };
+const requestStepLabels = { [RequestStep.Details]: '1 de 3: serviço e fotos', [RequestStep.Appointment]: '2 de 3: local e data', [RequestStep.Review]: '3 de 3: revisar pedido' };
 
 type SelectedImage = { uri: string; fileName: string; contentType: string };
 
@@ -123,7 +124,7 @@ export function RequestFormScreen() {
     <Text style={styles.label}>{requestStepLabels[step]}</Text>
     {step === RequestStep.Details && <>
     <FormField required label="O que você precisa que seja feito?" value={description} onChangeText={setDescription} multiline placeholder="Explique o problema, o ambiente e o resultado esperado." />
-    <Text style={styles.descriptionHelp}>Mínimo de 20 caracteres · {description.trim().length}/20</Text>
+    <Text style={styles.descriptionHelp}>Mínimo de 20 caracteres ({description.trim().length}/20)</Text>
     <Text style={styles.label}>Quando você precisa do serviço?</Text><ChoiceChips value={urgency} onChange={setUrgency} options={[{ value: 'flexible', label: 'Posso combinar a data' }, { value: 'this_week', label: 'Esta semana' }, { value: 'urgent', label: 'O quanto antes' }]} />
     <ServiceRequestFields fields={service?.requestForm || []} answers={answers} onChange={(key, value) => setAnswers(current => ({ ...current, [key]: value }))} />
     <Pressable style={styles.photoButton} onPress={selectImages}><Text style={styles.photoLabel}>Adicionar fotos ({images.length}/8)</Text></Pressable><View style={styles.images}>{images.map(image => <Image key={image.uri} source={{ uri: image.uri }} style={styles.image} />)}</View>
@@ -147,11 +148,11 @@ export function RequestFormScreen() {
       {resolveServiceAnswerDetails(answers, service?.requestForm).filter(answer => answer.value.trim()).map(answer => <Text key={answer.key}>{answer.label}: {answer.value}</Text>)}
       {Boolean(budgetMinimum) && <Text>A partir de {formatCurrency(Number(reviewAppointment?.budgetMinimum))}</Text>}
       {Boolean(budgetMaximum) && <Text>Até {formatCurrency(Number(reviewAppointment?.budgetMaximum))}</Text>}
-      <Text>{images.length} fotos · {params.professionalId ? 'Pedido direcionado ao profissional escolhido' : 'Profissionais da região'}</Text>
+      <Text>{images.length} fotos. {params.professionalId ? 'Pedido direcionado ao profissional escolhido' : 'Profissionais da região'}</Text>
     </View>}
     {step !== RequestStep.Details && <AppButton label="Voltar" variant="secondary" disabled={loading || Boolean(createdRequest.current)} onPress={() => setStep(step === RequestStep.Review ? RequestStep.Appointment : RequestStep.Details)} />}
     {step === RequestStep.Review ? <AppButton label={createdRequest.current ? 'Tentar concluir envio das fotos' : 'Enviar pedido de orçamento'} onPress={submit} loading={loading} disabled={loadingForm || Boolean(formError)} /> : <AppButton label="Continuar" onPress={nextStep} disabled={loadingForm || Boolean(formError)} />}
   </Screen>;
 }
 
-const styles = StyleSheet.create({ review: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, label: { color: colors.text, fontWeight: '800' }, descriptionHelp: { color: colors.textMuted, fontSize: 12, lineHeight: 17 }, row: { flexDirection: 'row', gap: 10 }, grow: { flex: 1 }, photoButton: { minHeight: 50, justifyContent: 'center', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface }, photoLabel: { color: colors.primary, fontWeight: '800' }, images: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, image: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.border } });
+const styles = StyleSheet.create({ review: { padding: 16, gap: 12, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, label: { color: colors.text, fontWeight: '800' }, descriptionHelp: { color: colors.textMuted, fontSize: 12, lineHeight: 17 }, row: { flexDirection: 'row', gap: 10 }, grow: { flex: 1 }, photoButton: { minHeight: 50, justifyContent: 'center', alignItems: 'center', borderRadius: 14, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.surface }, photoLabel: { color: colors.primary, fontWeight: '800' }, images: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, image: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.border } });

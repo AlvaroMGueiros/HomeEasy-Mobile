@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../ui/AppText';
 import { apiRequest } from '../../api/api-client';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { Professional } from '../../types/api';
 import { StateView } from '../ui/StateView';
 import { ProfessionalPhotoUpload } from './ProfessionalPhotoUpload';
@@ -33,4 +34,4 @@ export function CompletedOrderPhotos({ orderId }: { orderId: string }) {
   </View>;
 }
 
-const styles = StyleSheet.create({ card: { gap: 16, padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, heading: { flexDirection: 'row', gap: 10, alignItems: 'center' }, title: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '800' }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 } });
+const styles = StyleSheet.create({ card: { gap: 16, padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card }, heading: { flexDirection: 'row', gap: 10, alignItems: 'center' }, title: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '800' }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 } });

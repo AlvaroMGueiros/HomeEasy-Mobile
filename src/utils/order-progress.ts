@@ -25,7 +25,7 @@ export function resolveOrderProgress(order: Order, review?: Pick<ProfessionalRev
     if (stage.status === OrderStatus.Scheduled && !order.scheduleConfirmedAt && !order.scheduledAt && order.status !== OrderStatus.Scheduled) completed = false;
     const current = !interrupted && index === currentStage && order.status !== OrderStatus.Completed;
     let description = pendingDescriptions[index];
-    if (completed || current) description = recordedDates[index] ? formatAppointment(recordedDates[index]) : 'Etapa registrada · horário não informado';
+    if (completed || current) description = recordedDates[index] ? formatAppointment(recordedDates[index]) : 'Etapa registrada, sem horário informado';
     if (stage.status === OrderStatus.Scheduled && !recordedDates[index] && order.scheduledAt && (completed || current)) description = 'Previsto para ' + formatAppointment(order.scheduledAt);
     if (stage.status === OrderStatus.Scheduled && !completed && currentStage > index) description = 'Sem agendamento registrado';
     if (interrupted && !completed) description = 'Sem registro desta etapa';

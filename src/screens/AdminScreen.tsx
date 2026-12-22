@@ -11,6 +11,7 @@ import { Screen } from '../components/ui/Screen';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { AdminMetrics } from '../types/api';
 import { resolveEnumLabel } from '../utils/status';
 
@@ -62,4 +63,4 @@ function formatUser(user?: { name: string; email: string }) {
 }
 function Metric({ label, value }: { label: string; value: string | number }) { return <View style={styles.metric}><Text style={styles.metricValue}>{value}</Text><Text style={styles.metricLabel}>{label}</Text></View>; }
 function ModerationCard({ title, description, onResolve }: { title: string; description?: string; onResolve(): void }) { return <View style={styles.card}><Text style={styles.title}>{title}</Text><Text style={styles.description}>{description}</Text><AppButton label="Marcar como resolvido" onPress={onResolve} /></View>; }
-const styles = StyleSheet.create({ metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, metric: { width: '48%', alignItems: 'center', padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, metricValue: { color: colors.primary, fontSize: 22, fontWeight: '900' }, metricLabel: { color: colors.textMuted, fontSize: 12 }, card: { gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, title: { color: colors.text, fontWeight: '900' }, line: { color: colors.textMuted, lineHeight: 20 }, description: { padding: 12, borderRadius: 12, color: colors.text, lineHeight: 20, backgroundColor: colors.background }, actions: { flexDirection: 'row', gap: 8 }, grow: { flex: 1 } });
+const styles = StyleSheet.create({ metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, metric: { width: '48%', alignItems: 'center', padding: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, metricValue: { color: colors.primary, fontSize: 22, fontWeight: '900' }, metricLabel: { color: colors.textMuted, fontSize: 12 }, card: { gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, title: { color: colors.text, fontWeight: '900' }, line: { color: colors.textMuted, lineHeight: 20 }, description: { padding: 12, borderRadius: 12, color: colors.text, lineHeight: 20, backgroundColor: colors.background }, actions: { flexDirection: 'row', gap: 8 }, grow: { flex: 1 } });

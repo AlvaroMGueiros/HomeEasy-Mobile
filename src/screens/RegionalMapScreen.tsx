@@ -14,6 +14,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Professional, ProfessionalsResponse } from '../types/api';
 import { buildProfessionalRegionMarkers, ProfessionalRegionMarker } from '../utils/professional-map';
 import { buildRegionalMapHtml, RegionalMapRegion } from '../utils/regional-map-html';
@@ -85,4 +86,4 @@ export function RegionalMapScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({ locationButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, locationLabel: { color: colors.primary, fontWeight: '800' }, map: { width: '100%', height: 360, overflow: 'hidden', borderRadius: 20, backgroundColor: colors.background }, card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, grow: { flex: 1 }, city: { color: colors.text, fontWeight: '800' }, meta: { color: colors.textMuted, fontSize: 12 }, regionButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 }, link: { color: colors.primary, fontWeight: '800' } });
+const styles = StyleSheet.create({ locationButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, locationLabel: { color: colors.primary, fontWeight: '800' }, map: { width: '100%', height: 360, overflow: 'hidden', borderRadius: 20, backgroundColor: colors.background }, card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, grow: { flex: 1 }, city: { color: colors.text, fontWeight: '800' }, meta: { color: colors.textMuted, fontSize: 12 }, regionButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5 }, link: { color: colors.primary, fontWeight: '800' } });

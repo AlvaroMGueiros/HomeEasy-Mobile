@@ -9,6 +9,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { environment } from '../config/environment';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { openExternalLink } from '../utils/external-link';
 
 export function PrivacyPolicyScreen() {
@@ -42,7 +43,7 @@ export function PrivacyPolicyScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  card: { gap: 8, padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
   title: { color: colors.text, fontSize: 18, fontWeight: '800' },
   text: { color: colors.textMuted, lineHeight: 22 }
 });

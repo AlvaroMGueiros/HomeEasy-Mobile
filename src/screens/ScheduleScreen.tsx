@@ -64,7 +64,7 @@ export function ScheduleScreen() {
   return <Screen>
     <SectionHeader eyebrow="Disponibilidade" title="Sua semana de trabalho" />
     <View style={styles.summary}><Text style={styles.heading}>{availableDays} dias disponíveis por semana</Text></View>
-    <AppButton label="Usar segunda a sexta · 08h às 18h" variant="secondary" disabled={saving} onPress={applyBusinessHours} />
+    <AppButton label="Usar segunda a sexta, das 08h às 18h" variant="secondary" disabled={saving} onPress={applyBusinessHours} />
     {professionalWeekdays.map((label, weekday) => <ProfessionalScheduleDay key={weekday} label={label} weekday={weekday} periods={schedule.periods.filter(period => period.weekday === weekday)} disabled={saving} onChange={periods => updateDay(weekday, periods)} />)}
     <Text style={styles.heading}>Folgas e datas especiais</Text>
     {!saving && <DatePickerField label="Dia sem atendimento" value={blockedDate} onChange={setBlockedDate} minimumDate={new Date()} />}

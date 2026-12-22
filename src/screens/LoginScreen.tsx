@@ -13,6 +13,7 @@ import { AppButton } from '../components/ui/AppButton';
 import { AuthLayout } from '../components/ui/AuthLayout';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { isValidEmailAddress } from '../utils/formValidation';
 import { formatBrazilianBirthDate, isAdultBirthDate, parseBrazilianBirthDate } from '../utils/birth-date';
 
@@ -76,7 +77,7 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', padding: 4, borderRadius: 14, backgroundColor: colors.background },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  activeTab: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  activeTab: { backgroundColor: colors.surface, boxShadow: shadows.card },
   tabText: { color: colors.textMuted, fontWeight: '700' },
   activeTabText: { color: colors.primary },
   label: { color: colors.text, fontSize: 13, fontWeight: '700' },

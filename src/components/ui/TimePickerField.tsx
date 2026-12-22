@@ -6,6 +6,7 @@ import { Pressable } from './Pressable';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { formatTime, parseTime } from '../../utils/professionalSchedule';
 
 export function TimePickerField({ label, value, onChange, disabled = false }: { label: string; value: string; onChange(value: string): void; disabled?: boolean }) {
@@ -19,4 +20,4 @@ export function TimePickerField({ label, value, onChange, disabled = false }: { 
   </View>;
 }
 
-const styles = StyleSheet.create({ field: { gap: 8 }, label: { color: colors.text, fontWeight: '800' }, trigger: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, value: { flex: 1, color: colors.text, fontSize: 15 } });
+const styles = StyleSheet.create({ field: { gap: 8 }, label: { color: colors.text, fontWeight: '800' }, trigger: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, value: { flex: 1, color: colors.text, fontSize: 15 } });

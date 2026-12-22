@@ -65,7 +65,7 @@ export function LiquidTabBar({ state, descriptors, navigation, insets }: BottomT
             return <View key={route.key} style={styles.item}>{options.tabBarButton(buttonProps)}</View>;
           }
 
-          const color = focused ? colors.primary : colors.textMuted;
+          const color = focused ? colors.white : colors.textMuted;
           return <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label} onPress={onPress} onLongPress={onLongPress} style={styles.item}>
             {options.tabBarIcon?.({ focused, color, size: 22 })}
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, { color }]}>{label}</Text>
@@ -86,9 +86,7 @@ const styles = StyleSheet.create({
     bottom: 6,
     left: lensInset,
     borderRadius: floatingTabBar.radius - 6,
-    backgroundColor: 'rgba(8, 105, 121, 0.10)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: colors.text,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   customButton: { flex: 1, alignSelf: 'stretch', paddingBottom: 9 },

@@ -43,7 +43,7 @@ export function HighlightsTabButton({ onPublish, ...props }: BottomTabBarButtonP
     onPress={selected ? onPublish : props.onPress}
     style={[props.style, styles.button]}>
     <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.content}>
-      <Animated.View style={[styles.star, { opacity: inactiveOpacity, transform: [{ rotate: transition.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }, { scale: transition.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }) }] }]}><AppIcon name="star" size={24} color={colors.textMuted} /></Animated.View>
+      <Animated.View style={[styles.star, { opacity: inactiveOpacity, transform: [{ rotate: transition.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }, { scale: transition.interpolate({ inputRange: [0, 1], outputRange: [1, 0.5] }) }] }]}><AppIcon name="star" size={22} color={colors.textMuted} /></Animated.View>
       <Animated.View style={[styles.circle, { opacity: activeOpacity, transform: [{ translateY: transition.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }, { scale: transition.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]}>
         <Animated.View style={{ transform: [{ rotate: transition.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '0deg'] }) }] }}><AppIcon name="plus" size={30} color={colors.white} /></Animated.View>
       </Animated.View>
@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   star: { position: 'absolute', bottom: 18, height: 32, width: 36, alignItems: 'center', justifyContent: 'center' },
   circle: { position: 'absolute', bottom: 12, width: 68, height: 68, borderRadius: 34, borderWidth: 6, borderColor: colors.surface, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   labels: { height: 16, alignSelf: 'stretch' }, labelLayer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
-  label: { color: colors.primary, fontSize: 10, fontWeight: '700', paddingBottom: 1 }, inactiveLabel: { color: colors.textMuted },
+  label: { color: colors.text, fontSize: 10, fontWeight: '500', paddingBottom: 1 }, inactiveLabel: { color: colors.textMuted },
 });

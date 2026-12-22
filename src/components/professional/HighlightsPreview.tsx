@@ -7,6 +7,7 @@ import { Pressable } from '../ui/Pressable';
 import { apiRequest } from '../../api/api-client';
 import { RootStackParamList } from '../../navigation/types';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { Highlight, HighlightsResponse } from '../../types/highlights';
 import { buildHighlightsQuery } from '../../utils/highlights';
 import { AppText } from '../ui/AppText';
@@ -43,6 +44,6 @@ export function HighlightsPreview({ city, state }: { city?: string; state?: stri
 const styles = StyleSheet.create({
   container: { gap: 12 }, header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }, heading: { color: colors.text, fontSize: 17, fontWeight: '800', flex: 1 },
   viewAll: { flexDirection: 'row', alignItems: 'center', minHeight: 44 }, link: { color: colors.primary, fontSize: 12, fontWeight: '700' }, cards: { gap: 12 },
-  card: { width: 250, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, body: { padding: 12, gap: 12 }, title: { color: colors.text, fontSize: 15, fontWeight: '800' }, sponsored: { color: colors.textMuted, fontSize: 10 },
+  card: { width: 250, borderRadius: 18, overflow: 'hidden', backgroundColor: colors.surface, boxShadow: shadows.card }, body: { padding: 12, gap: 12 }, title: { color: colors.text, fontSize: 15, fontWeight: '800' }, sponsored: { color: colors.textMuted, fontSize: 10 },
   identity: { flexDirection: 'row', gap: 8, alignItems: 'center' }, grow: { flex: 1, gap: 2 }, name: { color: colors.text, fontSize: 12, fontWeight: '700' }, city: { color: colors.textMuted, fontSize: 11 },
 });

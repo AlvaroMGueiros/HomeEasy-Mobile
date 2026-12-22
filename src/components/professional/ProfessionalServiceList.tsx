@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../ui/AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { ProfessionalService } from '../../types/api';
 import { formatCurrency } from '../../utils/currency';
 import { resolveServiceIcon } from '../../utils/service-icon';
@@ -20,4 +21,4 @@ export function ProfessionalServiceList({ services, onSelect, compact = false, c
   })}</View>;
 }
 
-const styles = StyleSheet.create({ list: { gap: 12 }, card: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, heading: { flexDirection: 'row', alignItems: 'center', gap: 12 }, icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }, content: { flex: 1, gap: 4 }, name: { color: colors.text, fontSize: 16, fontWeight: '800' }, category: { color: colors.textMuted, fontSize: 12 }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 }, price: { color: colors.primary, fontSize: 15, fontWeight: '800' }, pressed: { backgroundColor: colors.background } });
+const styles = StyleSheet.create({ list: { gap: 12 }, card: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, heading: { flexDirection: 'row', alignItems: 'center', gap: 12 }, icon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }, content: { flex: 1, gap: 4 }, name: { color: colors.text, fontSize: 16, fontWeight: '800' }, category: { color: colors.textMuted, fontSize: 12 }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 }, price: { color: colors.primary, fontSize: 15, fontWeight: '800' }, pressed: { backgroundColor: colors.background } });

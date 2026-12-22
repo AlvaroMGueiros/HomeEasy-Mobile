@@ -10,6 +10,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { ProfessionalReviewsResponse } from '../types/api';
 
 export function ProfessionalReviewsScreen() {
@@ -34,6 +35,6 @@ export function ProfessionalReviewsScreen() {
 }
 
 const styles = StyleSheet.create({
-  summary: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, average: { color: colors.primary, fontSize: 38, fontWeight: '900' }, summaryLabel: { color: colors.text, fontWeight: '700' }, total: { color: colors.textMuted, marginTop: 3 },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, average: { color: colors.primary, fontSize: 38, fontWeight: '900' }, summaryLabel: { color: colors.text, fontWeight: '700' }, total: { color: colors.textMuted, marginTop: 3 },
   empty: { alignItems: 'center', gap: 8, padding: 24, borderRadius: 18, backgroundColor: colors.surface }, emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' }, emptyText: { color: colors.textMuted, textAlign: 'center', lineHeight: 20 }
 });

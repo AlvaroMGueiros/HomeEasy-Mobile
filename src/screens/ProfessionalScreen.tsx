@@ -127,8 +127,8 @@ export function ProfessionalScreen() {
       title: 'Perfil profissional',
       headerStyle: { backgroundColor: colors.surface },
       headerRight: () => <View style={styles.headerActions}>
-        {!isOwnProfile && <Pressable accessibilityRole="button" accessibilityLabel={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} accessibilityState={{ selected: isFavorite, disabled: favoriteLoading }} disabled={favoriteLoading || !professional} onPress={() => void toggleFavorite()} style={styles.headerAction}>{favoriteLoading ? <ActivityIndicator size="small" color={colors.primary} /> : <AppIcon name="heart" size={21} color={isFavorite ? colors.accent : colors.primary} />}</Pressable>}
-        <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar informações do perfil" disabled={!professional} onPress={() => void shareProfile()} style={styles.headerAction}><AppIcon name="share" size={20} color={colors.primary} /></Pressable>
+        {!isOwnProfile && <Pressable accessibilityRole="button" accessibilityLabel={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'} accessibilityState={{ selected: isFavorite, disabled: favoriteLoading }} disabled={favoriteLoading || !professional} onPress={() => void toggleFavorite()} style={styles.headerAction}>{favoriteLoading ? <ActivityIndicator size="small" color={colors.primary} /> : <AppIcon name="heart" size={21} weight={isFavorite ? 'fill' : 'regular'} color={colors.text} />}</Pressable>}
+        <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar informações do perfil" disabled={!professional} onPress={() => void shareProfile()} style={styles.headerAction}><AppIcon name="share" size={20} color={colors.text} /></Pressable>
       </View>
     });
   }, [navigation, professional, isOwnProfile, isFavorite, favoriteLoading, toggleFavorite, shareProfile]);
@@ -193,10 +193,9 @@ export function ProfessionalScreen() {
     </ScrollView>
     <View style={styles.footer}>
       <View style={styles.footerAction}>
-        <Text style={styles.footerHint}>{isOwnProfile ? 'Este é seu perfil profissional' : summary.priceLabel}</Text>
-        <AppButton label={isOwnProfile ? 'Editar apresentação e fotos' : 'Solicitar orçamento'} onPress={() => isOwnProfile ? navigation.navigate('EditProfile', { section: ProfileEditorSection.Professional }) : requestQuote()} disabled={!isOwnProfile && !summary.activeServices.length} />
+        <AppButton label={isOwnProfile ? 'Editar apresentação e fotos' : 'Pedir orçamento'} onPress={() => isOwnProfile ? navigation.navigate('EditProfile', { section: ProfileEditorSection.Professional }) : requestQuote()} disabled={!isOwnProfile && !summary.activeServices.length} />
       </View>
-      {!isOwnProfile && <Pressable accessibilityRole="button" accessibilityLabel={conversation ? 'Abrir conversa com o profissional' : 'Como conversar com o profissional'} disabled={conversationLoading} onPress={openConversation} style={styles.chatButton}>{conversationLoading ? <ActivityIndicator color={colors.primary} /> : <AppIcon name="message-circle" size={23} color={colors.primary} />}</Pressable>}
+      {!isOwnProfile && <Pressable accessibilityRole="button" accessibilityLabel={conversation ? 'Abrir conversa com o profissional' : 'Como conversar com o profissional'} disabled={conversationLoading} onPress={openConversation} style={styles.chatButton}>{conversationLoading ? <ActivityIndicator color={colors.primary} /> : <AppIcon name="message-circle" size={22} color={colors.text} />}</Pressable>}
     </View>
     <Modal visible={pickerVisible} transparent animationType="slide" onRequestClose={() => setPickerVisible(false)}>
       <View style={styles.pickerOverlay}>
@@ -218,14 +217,13 @@ const styles = StyleSheet.create({
   body: { padding: 20, gap: 22, backgroundColor: colors.background, flexGrow: 1 },
   report: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   reportText: { color: colors.textMuted, fontSize: 12 },
-  footer: { paddingHorizontal: 20, paddingVertical: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 10 },
   footerAction: { flex: 1, gap: 6 },
-  footerHint: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
-  chatButton: { width: 52, height: 52, borderRadius: 16, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  chatButton: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   pickerOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
   picker: { maxHeight: '75%', padding: 20, gap: 18, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.background },
   pickerHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pickerHeading: { flex: 1, gap: 6 },
-  pickerTitle: { color: colors.text, fontSize: 20, fontWeight: '800' },
+  pickerTitle: { color: colors.text, fontSize: 20, fontWeight: '500' },
   pickerDescription: { color: colors.textMuted, fontSize: 13, lineHeight: 19 }
 });

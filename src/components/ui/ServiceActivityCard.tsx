@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { resolveServiceIcon } from '../../utils/service-icon';
 import { StatusBadge } from './StatusBadge';
 
@@ -35,7 +36,7 @@ export function ServiceActivityCard({ title, status, statusLabel, description, l
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  card: { gap: 12, padding: 16, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
   pressed: { opacity: 0.75 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   icon: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },

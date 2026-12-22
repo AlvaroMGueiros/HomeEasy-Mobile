@@ -22,7 +22,7 @@ export function ProfessionalReputation({ professional, compact = false }: Profes
       {professional.verificationStatus === ProfessionalVerificationStatus.Featured && <View style={styles.badge}><AppIcon name="award" size={14} color={colors.warning} /><Text style={styles.badgeText}>Destaque</Text></View>}
     </View>
     <View style={styles.metrics}>
-      <Text style={[styles.rating, !metrics?.averageRating && styles.ratingEmpty]}>{metrics?.averageRating ? `★ ${metrics.averageRating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} · ${metrics.verifiedReviewCount || 0} ${(metrics.verifiedReviewCount || 0) === 1 ? 'avaliação' : 'avaliações'}` : 'Novo profissional · sem avaliações'}</Text>
+      <Text style={[styles.rating, !metrics?.averageRating && styles.ratingEmpty]}>{metrics?.averageRating ? `★ ${metrics.averageRating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} em ${metrics.verifiedReviewCount || 0} ${(metrics.verifiedReviewCount || 0) === 1 ? 'avaliação' : 'avaliações'}` : 'Novo profissional, sem avaliações'}</Text>
       {!compact && <>
         <Text style={styles.metric}>{metrics?.completedServices || 0} serviços concluídos</Text>
         {metrics?.averageResponseMinutes !== null && metrics?.averageResponseMinutes !== undefined && <Text style={styles.metric}>Resposta média: {metrics.averageResponseMinutes} min</Text>}

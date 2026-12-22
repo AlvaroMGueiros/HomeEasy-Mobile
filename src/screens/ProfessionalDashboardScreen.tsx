@@ -11,6 +11,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Order, Proposal } from '../types/api';
 import { formatCurrency } from '../utils/currency';
 import { formatAppointment } from '../utils/date';
@@ -58,4 +59,4 @@ export function ProfessionalDashboardScreen() {
 
 function Metric({ label, value }: { label: string; value: string | number }) { return <View style={styles.metric}><Text style={styles.metricValue}>{value}</Text><Text style={styles.metricLabel}>{label}</Text></View>; }
 
-const styles = StyleSheet.create({ metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, metric: { width: '48%', minHeight: 94, justifyContent: 'center', padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, metricValue: { color: colors.primary, fontSize: 22, fontWeight: '900' }, metricLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '700' }, actions: { gap: 10 }, heading: { color: colors.text, fontSize: 20, fontWeight: '900' }, order: { gap: 5, padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, orderTitle: { color: colors.text, fontSize: 17, fontWeight: '900' }, orderMeta: { color: colors.textMuted }, orderStatus: { color: colors.accent, fontSize: 12, fontWeight: '800' } });
+const styles = StyleSheet.create({ metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, metric: { width: '48%', minHeight: 94, justifyContent: 'center', padding: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, metricValue: { color: colors.primary, fontSize: 22, fontWeight: '900' }, metricLabel: { color: colors.textMuted, fontSize: 12, fontWeight: '700' }, actions: { gap: 10 }, heading: { color: colors.text, fontSize: 20, fontWeight: '900' }, order: { gap: 5, padding: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, orderTitle: { color: colors.text, fontSize: 17, fontWeight: '900' }, orderMeta: { color: colors.textMuted }, orderStatus: { color: colors.accent, fontSize: 12, fontWeight: '800' } });

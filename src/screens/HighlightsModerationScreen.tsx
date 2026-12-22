@@ -45,7 +45,7 @@ export function HighlightsModerationScreen() {
     {publications.map(publication => <View key={publication.id} style={styles.card}>
       <HighlightGallery mediaIds={publication.mediaIds} title={publication.title} />
       <View style={styles.content}>
-        <AppText style={styles.title}>{publication.title}</AppText><AppText style={styles.author}>{publication.professionalName} · {publication.serviceName}</AppText><AppText style={styles.description}>{publication.description}</AppText>
+        <AppText style={styles.title}>{publication.title}</AppText><AppText style={styles.author}>{publication.professionalName}, {publication.serviceName}</AppText><AppText style={styles.description}>{publication.description}</AppText>
         <FormField label="Observação para o profissional" value={notes[publication.id] || ''} onChangeText={note => setNotes(current => ({ ...current, [publication.id]: note }))} maxLength={2000} multiline editable={!reviewingId} />
         <AppButton label="Aprovar publicação" disabled={Boolean(reviewingId)} onPress={() => void review(publication.id, HighlightStatus.Approved)} />
         <AppButton label="Não aprovar" variant="secondary" disabled={Boolean(reviewingId)} onPress={() => void review(publication.id, HighlightStatus.Rejected)} />

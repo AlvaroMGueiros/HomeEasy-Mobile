@@ -10,10 +10,9 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({ light = false, horizontal = false, style }: BrandLogoProps) {
-  const tintColor = light ? colors.white : undefined;
   return <View style={[styles.container, horizontal && styles.horizontal, style]} accessible accessibilityLabel="HomeEasy" accessibilityRole="image">
-    <Image source={require('../../../assets/brand/symbol.png')} style={[styles.symbol, horizontal && styles.horizontalSymbol, { tintColor }]} resizeMode="contain" />
-    <Image source={require('../../../assets/brand/wordmark.png')} style={[styles.wordmark, horizontal && styles.horizontalWordmark, { tintColor }]} resizeMode="contain" />
+    <Image source={light ? require('../../../assets/brand/symbolMatte.png') : require('../../../assets/brand/symbol.png')} style={[styles.symbol, horizontal && styles.horizontalSymbol]} resizeMode="contain" />
+    <Image source={light ? require('../../../assets/brand/wordmarkLight.png') : require('../../../assets/brand/wordmark.png')} style={[styles.wordmark, horizontal && styles.horizontalWordmark]} resizeMode="contain" />
   </View>;
 }
 

@@ -21,6 +21,6 @@ export function UserAvatar({ name, mediaId, size = 52 }: { name: string; mediaId
 
 const styles = StyleSheet.create({
   image: { backgroundColor: colors.border },
-  fallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
-  initials: { color: colors.white, fontWeight: '900' }
+  fallback: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSoft },
+  initials: { color: colors.brand, fontWeight: '600' }
 });

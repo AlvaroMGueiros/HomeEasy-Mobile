@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 
 export function AppButton({ label, onPress, loading = false, disabled = false, variant = 'primary', icon }: { label: string; onPress(): void; loading?: boolean; disabled?: boolean; variant?: 'primary' | 'secondary' | 'danger'; icon?: ReactNode; }) {
   const isDisabled = disabled || loading;
@@ -12,4 +13,4 @@ export function AppButton({ label, onPress, loading = false, disabled = false, v
   </Pressable>;
 }
 
-const styles = StyleSheet.create({ button: { minHeight: 52, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, paddingHorizontal: 20 }, secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, danger: { backgroundColor: colors.danger }, label: { color: colors.white, fontSize: 16, fontWeight: '700' }, secondaryLabel: { color: colors.primary }, disabled: { opacity: 0.5 }, pressed: { opacity: 0.82 } });
+const styles = StyleSheet.create({ button: { minHeight: 52, borderRadius: 26, backgroundColor: colors.primary, boxShadow: shadows.button, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, paddingHorizontal: 20 }, secondary: { backgroundColor: colors.surface, boxShadow: shadows.card }, danger: { backgroundColor: colors.danger, boxShadow: 'none' }, label: { color: colors.white, fontSize: 16, fontWeight: '500' }, secondaryLabel: { color: colors.primary }, disabled: { opacity: 0.5 }, pressed: { opacity: 0.82 } });

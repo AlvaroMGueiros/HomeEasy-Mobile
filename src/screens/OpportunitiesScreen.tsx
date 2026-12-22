@@ -49,7 +49,7 @@ export function OpportunitiesScreen() {
           <Text style={styles.description}>{opportunity.description}</Text>
           <OpportunityMatch score={opportunity.matchScore} reasons={opportunity.matchReasons} />
           <Text style={styles.meta}>
-            {opportunity.city}, {opportunity.state} · {opportunity.proposalCount} de {opportunity.maximumProposals} propostas
+            {opportunity.city}, {opportunity.state}, {opportunity.proposalCount} de {opportunity.maximumProposals} propostas
           </Text>
         </Pressable>
       ))}

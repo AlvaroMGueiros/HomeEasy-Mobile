@@ -4,6 +4,7 @@ import { AppText as Text } from '../components/ui/AppText';
 import { Screen } from '../components/ui/Screen';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 
 const policySections = [
   {
@@ -76,7 +77,7 @@ export function FullPrivacyPolicyScreen() {
 }
 
 const styles = StyleSheet.create({
-  introduction: { padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  introduction: { padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
   section: { gap: 10 },
   title: { color: colors.text, fontSize: 18, fontWeight: '800' },
   text: { color: colors.textMuted, lineHeight: 22 }

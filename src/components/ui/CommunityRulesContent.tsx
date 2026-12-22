@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
 import { communityRules, communityRulesVersion } from '../../config/communityRules';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 
 export function CommunityRulesContent() {
   return <View style={styles.content}>
@@ -11,4 +12,4 @@ export function CommunityRulesContent() {
   </View>;
 }
 
-const styles = StyleSheet.create({ content: { gap: 14 }, card: { gap: 8, padding: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, title: { color: colors.text, fontSize: 16, fontWeight: '800' }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 } });
+const styles = StyleSheet.create({ content: { gap: 14 }, card: { gap: 8, padding: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, title: { color: colors.text, fontSize: 16, fontWeight: '800' }, description: { color: colors.textMuted, fontSize: 13, lineHeight: 20 } });

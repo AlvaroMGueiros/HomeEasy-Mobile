@@ -11,7 +11,7 @@ export function groupConversationsByAvailability(conversations: Conversation[]) 
 }
 
 export function resolveConversationMeta(conversation: Conversation) {
-  if (!conversation.isWritable) return 'Serviço encerrado · somente leitura';
+  if (!conversation.isWritable) return 'Serviço encerrado, somente leitura';
   if (!conversation.lastMessageAt) return 'Abrir conversa';
   return new Date(conversation.lastMessageAt).toLocaleString('pt-BR');
 }

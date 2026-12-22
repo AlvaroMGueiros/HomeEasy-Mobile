@@ -5,6 +5,7 @@ import { Pressable } from './Pressable';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 
 export interface ChoiceOption<T extends string | number> { value: T; label: string; icon?: IconName; }
 
@@ -22,10 +23,10 @@ export function ChoiceChips<const T extends string | number>({ options, value, o
 
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 }, horizontalRow: { flexWrap: 'nowrap' }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  segmented: { flexWrap: 'nowrap', gap: 4, padding: 4, borderRadius: 30, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, segment: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderWidth: 0, paddingHorizontal: 8, borderRadius: 26 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, compact: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18 },
+  segmented: { flexWrap: 'nowrap', gap: 4, padding: 4, borderRadius: 30, backgroundColor: colors.panel }, segment: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 8, borderRadius: 26 },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 22, backgroundColor: colors.surface, boxShadow: shadows.card }, compact: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18 },
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary }, tabLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '600' }, tabLabelActive: { color: colors.primary },
-  active: { backgroundColor: colors.primary, borderColor: colors.primary }, label: { color: colors.textMuted, fontWeight: '700' }, compactLabel: { fontSize: 12, fontWeight: '600' }, activeLabel: { color: colors.white },
+  active: { backgroundColor: colors.text, borderColor: colors.text }, label: { color: colors.textMuted, fontWeight: '500' }, compactLabel: { fontSize: 12, fontWeight: '600' }, activeLabel: { color: colors.white },
 });

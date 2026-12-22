@@ -20,6 +20,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Professional, ProfessionalsResponse } from '../types/api';
 import { formatCurrency } from '../utils/currency';
 import { parseOptionalNumber } from '../utils/number';
@@ -84,7 +85,7 @@ export function ServiceProfessionalsScreen() {
     <AppButton label={user ? 'Pedir orçamentos nesta região' : 'Entrar para solicitar'} onPress={() => user ? navigation.navigate('RequestForm', { serviceId: params.serviceId, serviceName: params.serviceName }) : navigation.navigate('Login')} />
     <View style={styles.searchBox}><AppIcon name="search" size={20} color={colors.primary} /><TextInput value={searchTerm} onChangeText={setSearchTerm} placeholder="Buscar por nome ou cidade" placeholderTextColor={colors.textMuted} style={styles.searchInput} accessibilityLabel="Buscar profissional" /></View>
     <Pressable style={styles.filterButton} onPress={() => setIsFilterOpen(currentValue => !currentValue)}><AppIcon name="sliders" size={18} color={colors.primary} /><Text style={styles.filterButtonText}>{isFilterOpen ? 'Ocultar filtros' : 'Mais filtros'}</Text></Pressable>
-    {Boolean(availabilityQuery) && <Text style={styles.resultCount}>Agenda livre para até 1 hora no período escolhido · horário de Brasília</Text>}
+    {Boolean(availabilityQuery) && <Text style={styles.resultCount}>Agenda livre para até 1 hora no período escolhido (horário de Brasília)</Text>}
     {isFilterOpen && <View style={styles.filterPanel}>
       <DatePickerField clearable label="Dia do atendimento" value={availableDate} onChange={setAvailableDate} minimumDate={new Date()} />
       <TimePickerField label="Horário de Brasília" value={availableTime} onChange={setAvailableTime} />
@@ -111,14 +112,14 @@ export function ServiceProfessionalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  searchBox: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  searchBox: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card },
   searchInput: { flex: 1, color: colors.text, fontSize: 16 }, resultCount: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
-  filterButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, filterButtonText: { color: colors.primary, fontWeight: '800' },
-  filterPanel: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, filterLabel: { color: colors.text, fontWeight: '800' }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  filterButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, filterButtonText: { color: colors.primary, fontWeight: '800' },
+  filterPanel: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, filterLabel: { color: colors.text, fontWeight: '800' }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }, selectedChip: { backgroundColor: colors.primary, borderColor: colors.primary }, chipText: { color: colors.textMuted, fontWeight: '700' }, selectedChipText: { color: colors.white },
   priceFields: { flexDirection: 'row', gap: 10 }, priceInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }, clearText: { color: colors.primary, fontWeight: '800' },
   filterError: { color: colors.danger, fontWeight: '700' },
-  card: { gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, grow: { flex: 1, gap: 3 },
+  card: { gap: 14, padding: 16, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card }, header: { flexDirection: 'row', alignItems: 'center', gap: 12 }, grow: { flex: 1, gap: 3 },
   name: { color: colors.text, fontSize: 17, fontWeight: '800' }, location: { color: colors.textMuted, fontSize: 13 }, details: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   price: { flex: 1, color: colors.primary, fontWeight: '800', textAlign: 'right' },
   empty: { alignItems: 'center', gap: 8, padding: 26, borderRadius: 18, backgroundColor: colors.surface }, emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' }, emptyText: { color: colors.textMuted, textAlign: 'center', lineHeight: 20 }

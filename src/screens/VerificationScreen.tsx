@@ -9,6 +9,7 @@ import { Screen } from '../components/ui/Screen';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { uploadMedia } from '../utils/media-upload';
 import { choosePhotos } from '../utils/photo-picker';
 import { resolveEnumLabel, resolveStatusLabel } from '../utils/status';
@@ -62,4 +63,4 @@ export function VerificationScreen() {
   </Screen>;
 }
 
-const styles = StyleSheet.create({ card: { gap: 6, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, title: { color: colors.text, fontWeight: '900' }, status: { color: colors.primary, fontWeight: '800' }, notes: { color: colors.textMuted } });
+const styles = StyleSheet.create({ card: { gap: 6, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, title: { color: colors.text, fontWeight: '900' }, status: { color: colors.primary, fontWeight: '800' }, notes: { color: colors.textMuted } });

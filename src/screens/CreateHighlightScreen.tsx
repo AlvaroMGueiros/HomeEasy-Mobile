@@ -69,7 +69,7 @@ export function CreateHighlightScreen() {
 
   return <Screen>
     <View style={styles.composer}>
-      <View style={styles.author}><HighlightAuthor professional={professional} subtitle="Publicação pública · após aprovação" /></View>
+      <View style={styles.author}><HighlightAuthor professional={professional} subtitle="Fica pública depois da aprovação" /></View>
       <View style={styles.writing}>
         <FieldLabel label="Título" required style={styles.fieldLabel} />
         <AppTextInput accessibilityLabel="Título da publicação, obrigatório, mínimo 5 caracteres" value={title} onChangeText={setTitle} placeholder="Dê um título ao seu trabalho" placeholderTextColor={colors.textMuted} maxLength={80} editable={!saving} style={styles.titleInput} />

@@ -4,6 +4,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../ui/AppText';
 import { apiRequest } from '../../api/api-client';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { OrderDetail } from '../../types/api';
 import { formatAppointment } from '../../utils/date';
 import { AppButton } from '../ui/AppButton';
@@ -29,8 +30,8 @@ export function OrderReviewPanel({ orderId, review, isClient, onPublished }: { o
 
   if (!review && !isClient) return null;
   return <View style={styles.card}>
-    {review ? <><Text style={styles.heading}>{isClient ? 'Sua avaliação' : 'Avaliação do cliente'}</Text><Text style={styles.rating}>{'★'.repeat(review.rating)} · {review.rating}/5</Text><Text style={styles.comment}>{review.comment}</Text><Text style={styles.date}>{formatAppointment(review.createdAt)}</Text></> : <><Text style={styles.heading}>Como foi o atendimento?</Text><ChoiceChips value={rating} onChange={setRating} options={[1, 2, 3, 4, 5].map(value => ({ value, label: `${value} ★` }))} /><FormField required label="Como foi o serviço?" placeholder="Ex.: Chegou no horário, explicou o trabalho e deixou tudo organizado." hint="Mínimo de 10 caracteres." value={comment} onChangeText={setComment} multiline maxLength={2000} editable={!publishing} /><AppButton label="Publicar avaliação" onPress={() => void publishReview()} loading={publishing} /></>}
+    {review ? <><Text style={styles.heading}>{isClient ? 'Sua avaliação' : 'Avaliação do cliente'}</Text><Text style={styles.rating}>Nota {review.rating} de 5</Text><Text style={styles.comment}>{review.comment}</Text><Text style={styles.date}>{formatAppointment(review.createdAt)}</Text></> : <><Text style={styles.heading}>Como foi o atendimento?</Text><ChoiceChips value={rating} onChange={setRating} options={[1, 2, 3, 4, 5].map(value => ({ value, label: `${value} ★` }))} /><FormField required label="Como foi o serviço?" placeholder="Ex.: Chegou no horário, explicou o trabalho e deixou tudo organizado." hint="Mínimo de 10 caracteres." value={comment} onChangeText={setComment} multiline maxLength={2000} editable={!publishing} /><AppButton label="Publicar avaliação" onPress={() => void publishReview()} loading={publishing} /></>}
   </View>;
 }
 
-const styles = StyleSheet.create({ card: { gap: 14, padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, heading: { color: colors.text, fontSize: 17, fontWeight: '800' }, rating: { color: colors.warning, fontSize: 16, fontWeight: '800' }, comment: { color: colors.textMuted, fontSize: 13, lineHeight: 20 }, date: { color: colors.textMuted, fontSize: 12 } });
+const styles = StyleSheet.create({ card: { gap: 14, padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card }, heading: { color: colors.text, fontSize: 17, fontWeight: '800' }, rating: { color: colors.warning, fontSize: 16, fontWeight: '800' }, comment: { color: colors.textMuted, fontSize: 13, lineHeight: 20 }, date: { color: colors.textMuted, fontSize: 12 } });

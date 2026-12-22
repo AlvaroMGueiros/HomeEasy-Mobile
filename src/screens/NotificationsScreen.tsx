@@ -11,6 +11,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Notification } from '../types/api';
 import { formatDate } from '../utils/date';
 import { resolveNotificationAction } from '../utils/notification-action';
@@ -97,7 +98,7 @@ export function NotificationsScreen() {
           <Text style={styles.body}>{item.body}</Text>
           <Text style={styles.date}>
             {formatDate(item.createdAt)}
-            {!item.readAt ? ' · Nova' : ''}
+            {!item.readAt ? ', nova' : ''}
           </Text>
         </Pressable>
       ))}
@@ -106,7 +107,7 @@ export function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 6, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  card: { padding: 16, gap: 6, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
   unread: { borderColor: colors.accent, borderLeftWidth: 5 },
   title: { color: colors.text, fontWeight: '800' },
   body: { color: colors.textMuted, lineHeight: 20 },

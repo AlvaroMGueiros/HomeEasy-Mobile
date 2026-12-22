@@ -15,13 +15,13 @@ export function resolveProfessionalProfileSummary(professional: Professional) {
   let coverage = 'Região de atendimento a combinar';
   if (professional.city) {
     coverage = `Atende ${professional.city} e região`;
-    if (professional.serviceRadiusKm && professional.serviceRadiusKm > 0) coverage += ` · até ${professional.serviceRadiusKm} km`;
+    if (professional.serviceRadiusKm && professional.serviceRadiusKm > 0) coverage += `, até ${professional.serviceRadiusKm} km`;
   }
   return {
     activeServices,
     startingPrice,
     priceLabel: startingPrice === null ? 'Orçamento personalizado' : `A partir de ${formatCurrency(startingPrice)}`,
-    specialty: activeServices.length ? activeServices.map(service => service.name).join(' · ') : 'Profissional HomeEasy',
+    specialty: activeServices.length ? activeServices.map(service => service.name).join(', ') : 'Profissional HomeEasy',
     location: location || 'Localização não informada',
     coverage
   };

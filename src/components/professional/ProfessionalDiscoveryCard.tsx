@@ -1,31 +1,43 @@
-import { AppIcon } from '../ui/AppIcon';
 import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../ui/Pressable';
 
 import { AppText as Text } from '../ui/AppText';
 import { UserAvatar } from '../ui/UserAvatar';
+import { VerifiedSeal } from '../ui/VerifiedSeal';
 import { colors } from '../../theme/colors';
 import { Professional } from '../../types/api';
-import { resolveProfessionalProfileSummary } from '../../utils/professional-profile';
-import { ProfessionalReputation } from './ProfessionalReputation';
+import { resolveProfessionalVerification } from '../../utils/professionalVerification';
 
-export function ProfessionalDiscoveryCard({ professional, expanded, onPress }: { professional: Professional; expanded: boolean; onPress(): void }) {
-  const summary = resolveProfessionalProfileSummary(professional);
-  return <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${professional.name}`} style={[styles.card, expanded && styles.expanded]} onPress={onPress}>
-    <View style={styles.header}><UserAvatar name={professional.name} mediaId={professional.profilePhotoMediaId} size={52} /><View style={styles.identity}><Text style={styles.name} numberOfLines={1}>{professional.name}</Text><Text style={styles.meta} numberOfLines={2}>{summary.specialty}</Text></View></View>
-    <ProfessionalReputation professional={professional} compact />
-    <Text style={styles.meta} numberOfLines={1}>{summary.location}</Text>
-    <View style={styles.footer}><Text style={styles.price}>{summary.priceLabel}</Text><AppIcon name="arrow-right" size={18} color={colors.primary} /></View>
+const decimal = (value: number) => value.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** One row of "Perto de você": who, what and how far on the left, the rating as the big number on the right. */
+export function ProfessionalDiscoveryCard({ professional, onPress }: { professional: Professional; expanded?: boolean; onPress(): void }) {
+  const verified = resolveProfessionalVerification(professional).identity;
+  const firstService = professional.services.find(service => service.isActive !== false)?.name || 'Profissional HomeEasy';
+  const distance = typeof professional.distanceKm === 'number' ? `, a ${decimal(professional.distanceKm)} km` : professional.city ? `, ${professional.city}` : '';
+  const rating = professional.metrics?.averageRating;
+  const completed = professional.metrics?.completedServices || 0;
+  return <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${professional.name}`} style={styles.row} onPress={onPress}>
+    <UserAvatar name={professional.name} mediaId={professional.profilePhotoMediaId} size={48} />
+    <View style={styles.identity}>
+      <View style={styles.nameLine}><Text style={styles.name} numberOfLines={1}>{professional.name}</Text>{verified && <VerifiedSeal size={15} />}</View>
+      <Text style={styles.meta} numberOfLines={1}>{firstService}{distance}</Text>
+    </View>
+    <View style={styles.score}>
+      {rating ? <Text style={styles.rating}>{decimal(rating)}</Text> : <Text style={styles.newLabel}>Novo</Text>}
+      <Text style={styles.jobs}>{completed === 1 ? '1 serviço' : `${completed} serviços`}</Text>
+    </View>
   </Pressable>;
 }
 
 const styles = StyleSheet.create({
-  card: { width: 268, gap: 10, padding: 14, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  expanded: { width: '100%' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  identity: { flex: 1, gap: 4 },
-  name: { color: colors.text, fontSize: 15, fontWeight: '900' },
-  meta: { color: colors.textMuted, fontSize: 12 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  price: { flex: 1, color: colors.primary, fontSize: 13, fontWeight: '800' }
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  identity: { flex: 1, gap: 3 },
+  nameLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flexShrink: 1, color: colors.text, fontSize: 16, fontWeight: '500' },
+  meta: { color: colors.textMuted, fontSize: 13 },
+  score: { alignItems: 'flex-end', gap: 1 },
+  rating: { color: colors.text, fontSize: 24, lineHeight: 28, fontWeight: '500', fontVariant: ['tabular-nums'], letterSpacing: -0.5 },
+  newLabel: { color: colors.textMuted, fontSize: 15, lineHeight: 28, fontWeight: '500' },
+  jobs: { color: colors.textMuted, fontSize: 11, fontVariant: ['tabular-nums'] },
 });

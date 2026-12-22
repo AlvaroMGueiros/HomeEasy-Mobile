@@ -12,6 +12,7 @@ import { SectionHeader } from '../components/ui/SectionHeader';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { UserProfile } from '../types/api';
 import { formatDate } from '../utils/date';
 
@@ -100,7 +101,7 @@ export function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  profileCard: { gap: 16, padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  profileCard: { gap: 16, padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   profileInfo: { flex: 1, gap: 5 },
   name: { color: colors.text, fontSize: 20, lineHeight: 26, fontWeight: '800' },
@@ -115,6 +116,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   section: { gap: 10 },
   sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
-  menuCard: { overflow: 'hidden', borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  menuCard: { overflow: 'hidden', borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: 66, backgroundColor: colors.border }
 });

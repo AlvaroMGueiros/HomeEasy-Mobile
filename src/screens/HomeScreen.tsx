@@ -14,15 +14,14 @@ import { RegionalMap } from '../components/RegionalMap';
 import { HighlightsPreview } from '../components/professional/HighlightsPreview';
 import { resolveHighlightLocation } from '../utils/highlights';
 import { ProfessionalDiscoveryCard } from '../components/professional/ProfessionalDiscoveryCard';
-import { MenuRow } from '../components/ui/MenuRow';
 import { AppButton } from '../components/ui/AppButton';
 import { AppTextInput } from '../components/ui/AppTextInput';
 import { GlassSurface } from '../components/ui/GlassSurface';
 import { useGlassSwell } from '../components/ui/liquidMotion';
 import { useTabBarClearance } from '../navigation/tabBar';
-import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Notification, Professional, ProfessionalsResponse, Service, UserProfile } from '../types/api';
 import { buildProfessionalRegionMarkers } from '../utils/professional-map';
 import { buildRegionalMapHtml, RegionalMapRegion } from '../utils/regional-map-html';
@@ -276,49 +275,58 @@ export function HomeScreen() {
         <RegionalMap html={mapHtml} onSelectCity={(city, state) => navigation.navigate('CityProfessionals', { city, state })} />
       </BlurTargetView>
       <View style={[styles.mapOverlay, { top: insets.top + 12 }]} pointerEvents="box-none">
-        <GlassSurface radius={22} blurTarget={mapBlurTarget} style={[styles.searchCard, searchSwell.style]}>
-          <Pressable feedback="opacity" accessibilityLabel="Buscar serviço ou profissional" onPressIn={searchSwell.onPressIn} onPressOut={searchSwell.onPressOut} onPress={() => navigation.navigate('Services')} style={styles.searchRow}>
-            <View style={styles.searchIconBox}><AppIcon name="search" size={20} color={colors.white} weight="bold" /></View>
-            <Text style={styles.searchPlaceholder} numberOfLines={1}>Qual serviço você precisa?</Text>
-          </Pressable>
-          <View style={styles.cityRow}>
-            <AppIcon name="map-pin" size={16} color={colors.primary} />
+        <GlassSurface radius={22} blurTarget={mapBlurTarget} style={[styles.cityPill, searchSwell.style]}>
+          <Pressable feedback="opacity" accessibilityLabel={`Cidade: ${locationLabel}. Alterar cidade`} onPressIn={searchSwell.onPressIn} onPressOut={searchSwell.onPressOut} onPress={() => { setCityError(''); setCityPickerVisible(true); }} style={styles.cityRow}>
+            <AppIcon name="map-pin" size={16} color={colors.primary} weight="fill" />
             <Text style={styles.cityText} numberOfLines={1}>{locating ? 'Localizando…' : locationLabel}</Text>
-            <Pressable feedback="opacity" accessibilityLabel="Alterar cidade" hitSlop={10} onPress={() => { setCityError(''); setCityPickerVisible(true); }} style={styles.changeChip}><Text style={styles.changeText}>Alterar</Text></Pressable>
-          </View>
+            <AppIcon name="chevron-down" size={14} color={colors.textMuted} />
+          </Pressable>
         </GlassSurface>
-        <GlassSurface radius={24} blurTarget={mapBlurTarget} style={bellSwell.style}>
-          <Pressable feedback="opacity" accessibilityLabel="Abrir notificações" onPressIn={bellSwell.onPressIn} onPressOut={bellSwell.onPressOut} onPress={() => navigation.navigate('Notifications')} style={styles.notificationButton}><AppIcon name="bell" size={21} color={colors.text} />{unreadCount > 0 && <View style={styles.notificationDot} />}</Pressable>
+        <GlassSurface radius={22} blurTarget={mapBlurTarget} style={bellSwell.style}>
+          <Pressable feedback="opacity" accessibilityLabel="Abrir notificações" onPressIn={bellSwell.onPressIn} onPressOut={bellSwell.onPressOut} onPress={() => navigation.navigate('Notifications')} style={styles.notificationButton}><AppIcon name="bell" size={20} color={colors.text} />{unreadCount > 0 && <View style={styles.notificationDot} />}</Pressable>
         </GlassSurface>
       </View>
-      <Animated.View style={[styles.exploreButtonContainer, { top: Animated.subtract(sheetTop, 76) }]}>
-        <Pressable style={styles.exploreButton} onPress={handleExploreProfessionals} accessibilityRole="button"><AppIcon name="list" size={22} color={colors.text} /><View><Text style={styles.exploreTitle}>Ver profissionais</Text><Text style={styles.exploreText}>{professionals.length} nesta área</Text></View></Pressable>
+      <Animated.View style={[styles.exploreButtonContainer, { top: Animated.subtract(sheetTop, 64) }]}>
+        <Pressable style={styles.exploreButton} onPress={handleExploreProfessionals} accessibilityRole="button" accessibilityLabel={`Ver ${professionals.length} profissionais nesta área`}><AppIcon name="list" size={18} color={colors.white} /><Text style={styles.exploreTitle}>Ver profissionais</Text><Text style={styles.exploreCount}>{professionals.length}</Text></Pressable>
       </Animated.View>
     </View>
     <Animated.View style={[styles.sheet, { top: sheetTop }]}>
       <View style={styles.dragArea} {...sheetPanResponder.panHandlers}><View style={styles.dragHandle} /></View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.sheetContent, { paddingBottom: tabBarClearance }]}>
-        {isExpanded && <Pressable style={styles.backToMapButton} onPress={() => animateSheet('default')} accessibilityRole="button"><AppIcon name="map" size={18} color={colors.primary} /><Text style={styles.backToMapText}>Voltar para o mapa</Text></Pressable>}
-        <Text style={styles.greeting}>Olá, {firstName}</Text><Text style={styles.question}>Como podemos te ajudar hoje?</Text>
-        {loading && <Text style={styles.loadingText}>Preparando sua região...</Text>}
-        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Serviços para sua casa</Text><Pressable accessibilityRole="button" style={styles.seeAllButton} onPress={() => navigation.navigate('Services')}><Text style={styles.seeAll}>Ver todos</Text><AppIcon name="chevron-right" size={18} color={colors.primary} /></Pressable></View>
-        <View style={styles.categoryGrid}>{services.slice(0, 6).map(service => <Pressable key={service.id} style={styles.category} onPress={() => navigation.navigate('ServiceProfessionals', { serviceId: service.id, serviceName: service.name })}><AppIcon weight="duotone" name={resolveServiceIcon(service.name)} size={23} color={colors.primary} /><Text style={styles.categoryName} numberOfLines={2}>{service.name.replace(/-/g, '‑')}</Text></Pressable>)}</View>
-        <HighlightsPreview city={highlightLocation?.city} state={highlightLocation?.state} />
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Profissionais recomendados</Text>
-          <Pressable style={styles.seeAllButton} onPress={handleExploreProfessionals}>
-            <Text style={styles.seeAll}>Ver todos</Text>
-            <AppIcon name="chevron-right" size={18} color={colors.primary} />
-          </Pressable>
+        {isExpanded && <Pressable style={styles.backToMapButton} onPress={() => animateSheet('default')} accessibilityRole="button"><AppIcon name="map" size={16} color={colors.text} /><Text style={styles.backToMapText}>Voltar para o mapa</Text></Pressable>}
+        <View style={styles.intro}>
+          <Text style={styles.greeting}>{resolveGreeting()}, {firstName}</Text>
+          <Text accessibilityRole="header" style={styles.question}>Do que sua casa precisa hoje?</Text>
         </View>
-        {!loading && !professionals.length && <StateView icon="map-pin" title="Ainda não há profissionais aqui" message="Faça um pedido de orçamento aberto à região. Os profissionais que atendem aqui poderão responder." actionLabel="Pedir orçamento" onAction={() => navigation.navigate('Services')} />}
-        {isExpanded ? <View style={styles.verticalList}>
-          {professionals.map(professional => <ProfessionalDiscoveryCard key={professional.id} professional={professional} expanded onPress={() => navigation.navigate('Professional', { professionalId: professional.id })} />)}
-        </View> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalList} contentContainerStyle={styles.horizontalContent}>
-          {professionals.slice(0, 6).map(professional => <ProfessionalDiscoveryCard key={professional.id} professional={professional} expanded={false} onPress={() => navigation.navigate('Professional', { professionalId: professional.id })} />)}
-        </ScrollView>}
-        <View style={styles.shortcut}><MenuRow icon="file-text" title="Precisa de um orçamento?" onPress={() => navigation.navigate('Services')} /></View>
-        <View style={styles.shortcut}><MenuRow icon="briefcase" title="Quer oferecer seus serviços?" onPress={() => navigation.navigate('ProfessionalManager')} /></View>
+        <Pressable feedback="opacity" accessibilityRole="search" accessibilityLabel="Buscar serviço ou profissional" onPress={() => navigation.navigate('Services')} style={styles.searchField}>
+          <AppIcon name="search" size={20} color={colors.primary} />
+          <Text style={styles.searchPlaceholder} numberOfLines={1}>Buscar serviço ou profissional</Text>
+        </Pressable>
+        <View style={styles.block}>
+          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Serviços</Text><Pressable accessibilityRole="button" hitSlop={8} onPress={() => navigation.navigate('Services')}><Text style={styles.seeAll}>Ver todos</Text></Pressable></View>
+          {loading && !services.length ? <Text style={styles.loadingText}>Carregando serviços da sua região</Text> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.tiles}>
+            {services.slice(0, 8).map(service => <Pressable key={service.id} accessibilityRole="button" style={styles.tile} onPress={() => navigation.navigate('ServiceProfessionals', { serviceId: service.id, serviceName: service.name })}>
+              <View style={styles.tileIcon}><AppIcon weight="duotone" name={resolveServiceIcon(service.name)} size={20} color={colors.primary} /></View>
+              <Text style={styles.tileName} numberOfLines={3}>{service.name.replace(/-/g, '‑')}</Text>
+            </Pressable>)}
+          </ScrollView>}
+        </View>
+        <View style={styles.block}>
+          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Perto de você</Text>{professionals.length > 0 && <Pressable accessibilityRole="button" hitSlop={8} onPress={handleExploreProfessionals}><Text style={styles.seeAll}>Ver no mapa</Text></Pressable>}</View>
+          {!loading && !professionals.length && <Text style={styles.emptyNearby}>Ainda não há profissionais cadastrados nesta região.</Text>}
+          <View style={professionals.length ? styles.nearbyCard : undefined}>{(isExpanded ? professionals : professionals.slice(0, 4)).map(professional => <ProfessionalDiscoveryCard key={professional.id} professional={professional} onPress={() => navigation.navigate('Professional', { professionalId: professional.id })} />)}</View>
+        </View>
+        <View style={styles.openRequest}>
+          <Text style={styles.openRequestTitle}>Não achou quem procura?</Text>
+          <Text style={styles.openRequestText}>Descreva o serviço uma vez e receba propostas de quem atende sua região.</Text>
+          <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Services')} style={styles.openRequestButton}><Text style={styles.openRequestButtonText}>Pedir orçamento</Text></Pressable>
+        </View>
+        <HighlightsPreview city={highlightLocation?.city} state={highlightLocation?.state} />
+        <Pressable accessibilityRole="button" onPress={() => navigation.navigate('ProfessionalManager')} style={styles.offerRow}>
+          <AppIcon name="briefcase" size={18} color={colors.textMuted} />
+          <Text style={styles.offerText}>Quer oferecer seus serviços?</Text>
+          <AppIcon name="chevron-right" size={16} color={colors.textMuted} />
+        </Pressable>
       </ScrollView>
     </Animated.View>
     <Modal visible={cityPickerVisible} transparent animationType="fade" onRequestClose={() => setCityPickerVisible(false)}>
@@ -336,6 +344,13 @@ export function HomeScreen() {
   </View>;
 }
 
+function resolveGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Bom dia';
+  if (hour < 18) return 'Boa tarde';
+  return 'Boa noite';
+}
+
 function createNearbyRegion(latitude: number, longitude: number): RegionalMapRegion {
   return { latitude, longitude, latitudeDelta: 0.7, longitudeDelta: 0.7 };
 }
@@ -343,17 +358,12 @@ function createNearbyRegion(latitude: number, longitude: number): RegionalMapReg
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   mapContainer: { overflow: 'hidden', backgroundColor: colors.background },
-  mapOverlay: { position: 'absolute', right: 16, left: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  searchCard: { flex: 1, padding: 8, gap: 2 },
-  searchRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  searchIconBox: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: colors.primary },
-  searchPlaceholder: { flex: 1, color: colors.textMuted, fontSize: 15 },
-  cityRow: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6 },
-  cityText: { flex: 1, color: colors.text, fontSize: 13, fontWeight: '500' },
-  changeChip: { minHeight: 28, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.primarySoft },
-  changeText: { color: colors.primary, fontSize: 12, fontWeight: '600' },
-  notificationButton: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  notificationDot: { position: 'absolute', top: 11, right: 12, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.danger },
+  mapOverlay: { position: 'absolute', right: 16, left: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  cityPill: { flexShrink: 1 },
+  cityRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
+  cityText: { flexShrink: 1, color: colors.text, fontSize: 14, fontWeight: '500' },
+  notificationButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  notificationDot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.danger },
   pickerBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 45, 45, 0.4)' },
   pickerSheet: { gap: 14, paddingHorizontal: 20, paddingTop: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.surface },
   pickerTitle: { color: colors.text, fontSize: 20, fontWeight: '600' },
@@ -361,25 +371,10 @@ const styles = StyleSheet.create({
   pickerError: { color: colors.danger, fontSize: 13 },
   pickerLocation: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pickerLocationText: { color: colors.primary, fontSize: 15, fontWeight: '600' },
-  exploreButtonContainer: {
-    position: 'absolute',
-    right: 20,
-  },
-  exploreButton: {
-    minHeight: 58,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    borderRadius: 28,
-    backgroundColor: colors.surface,
-    elevation: 5,
-    shadowColor: colors.text,
-    shadowOpacity: 0.14,
-    shadowRadius: 9
-  },
-  exploreTitle: { color: colors.text, fontSize: 14, fontWeight: '900' },
-  exploreText: { color: colors.textMuted, fontSize: 11 },
+  exploreButtonContainer: { position: 'absolute', right: 16 },
+  exploreButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 6, borderRadius: 22, backgroundColor: colors.text, boxShadow: shadows.float },
+  exploreTitle: { color: colors.white, fontSize: 14, fontWeight: '500' },
+  exploreCount: { minWidth: 32, height: 32, lineHeight: 32, borderRadius: 16, overflow: 'hidden', textAlign: 'center', color: colors.text, backgroundColor: colors.white, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sheet: {
     position: 'absolute',
     right: 0,
@@ -388,51 +383,39 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     elevation: 8,
     shadowColor: colors.text,
     shadowOpacity: 0.1,
     shadowRadius: 12
   },
   dragArea: { minHeight: 34, alignItems: 'center', justifyContent: 'center' },
-  dragHandle: { width: 52, height: 5, borderRadius: 3, backgroundColor: colors.border },
-  sheetContent: { gap: 14, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 36 },
-  backToMapButton: {
-    minHeight: 44,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  backToMapText: { color: colors.primary, fontWeight: '800' },
+  dragHandle: { width: 44, height: 5, borderRadius: 3, backgroundColor: 'rgba(16, 45, 45, 0.16)' },
+  sheetContent: { gap: 28, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 36 },
+  backToMapButton: { minHeight: 40, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  backToMapText: { color: colors.text, fontSize: 14, fontWeight: '500' },
+  intro: { gap: 6 },
   greeting: { color: colors.textMuted, fontSize: 15 },
-  question: { color: colors.text, fontSize: 24, lineHeight: 30, fontWeight: '600' },
-  loadingText: { color: colors.textMuted, fontSize: 12 },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  category: {
-    width: '31%',
-    minHeight: 88,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 8,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border
-  },
-  categoryName: { color: colors.text, fontSize: 12, lineHeight: 16, fontWeight: '500', textAlign: 'center' },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  sectionTitle: { flex: 1, color: colors.text, fontSize: 17, fontWeight: '600' },
-  seeAllButton: { flexDirection: 'row', alignItems: 'center' },
-  seeAll: { color: colors.primary, fontSize: 14, fontWeight: '500' },
-  horizontalList: { flexGrow: 0 },
-  horizontalContent: { gap: 10, paddingRight: 4 },
-  verticalList: { gap: 10, marginTop: 2 },
-  shortcut: { borderRadius: 16, overflow: 'hidden', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }
+  question: { color: colors.text, fontSize: 30, lineHeight: 36, fontWeight: '500', letterSpacing: -0.6 },
+  searchField: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: -8, paddingHorizontal: 20, borderRadius: 28, backgroundColor: colors.surface, boxShadow: shadows.card },
+  searchPlaceholder: { flex: 1, color: colors.textMuted, fontSize: 15 },
+  block: { gap: 12 },
+  loadingText: { color: colors.textMuted, fontSize: 13 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
+  sectionTitle: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '500' },
+  seeAll: { color: colors.textMuted, fontSize: 14, fontWeight: '500' },
+  bleed: { flexGrow: 0, marginHorizontal: -20 },
+  tiles: { gap: 10, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 14 },
+  tile: { width: 132, height: 124, justifyContent: 'space-between', padding: 14, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  tileIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: colors.primarySoft },
+  tileName: { color: colors.text, fontSize: 13, lineHeight: 16, fontWeight: '500' },
+  nearbyCard: { paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.surface, boxShadow: shadows.card },
+  emptyNearby: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
+  openRequest: { gap: 8, padding: 20, borderRadius: 24, backgroundColor: colors.primaryStrong, boxShadow: shadows.lift },
+  openRequestTitle: { color: colors.white, fontSize: 18, fontWeight: '500' },
+  openRequestText: { color: 'rgba(255, 255, 255, 0.68)', fontSize: 14, lineHeight: 20 },
+  openRequestButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', marginTop: 8, paddingHorizontal: 20, borderRadius: 22, backgroundColor: colors.white },
+  openRequestButtonText: { color: colors.primaryStrong, fontSize: 15, fontWeight: '500' },
+  offerRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: -12 },
+  offerText: { flex: 1, color: colors.textMuted, fontSize: 14 }
 });

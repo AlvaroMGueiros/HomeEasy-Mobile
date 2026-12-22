@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { Order, ProfessionalReview } from '../../types/api';
 import { resolveOrderProgress } from '../../utils/order-progress';
 
@@ -16,7 +17,7 @@ export function OrderProgress({ order, review }: { order: Order; review?: Pick<P
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 18, borderRadius: 20, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  card: { padding: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
   heading: { color: colors.text, fontSize: 17, fontWeight: '800', marginBottom: 18 },
   stage: { flexDirection: 'row', gap: 12, minHeight: 64 },
   rail: { width: 28, alignItems: 'center' },

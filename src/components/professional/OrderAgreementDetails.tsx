@@ -4,6 +4,7 @@ import { Pressable } from '../ui/Pressable';
 
 import { AppText as Text } from '../ui/AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 import { Order } from '../../types/api';
 import { formatCurrency } from '../../utils/currency';
 import { formatOrderPaymentMethods, formatServiceDuration, resolveOrderAnswerDetails } from '../../utils/orderDetails';
@@ -30,4 +31,4 @@ export function OrderAgreementDetails({ order, expanded, onToggle }: { order: Or
   </View>;
 }
 
-const styles = StyleSheet.create({ card: { padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, trigger: { minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 12 }, title: { flex: 1, color: colors.primary, fontWeight: '800', fontSize: 14 }, details: { paddingTop: 16, gap: 12 }, label: { color: colors.text, fontWeight: '800', fontSize: 13 }, description: { flexShrink: 1, color: colors.textMuted, lineHeight: 20, fontSize: 13 }, fact: { flexDirection: 'row', justifyContent: 'space-between', gap: 14 }, value: { flexShrink: 1, color: colors.text, fontWeight: '700', fontSize: 13, textAlign: 'right' }, attachments: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });
+const styles = StyleSheet.create({ card: { padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, trigger: { minHeight: 28, flexDirection: 'row', alignItems: 'center', gap: 12 }, title: { flex: 1, color: colors.primary, fontWeight: '800', fontSize: 14 }, details: { paddingTop: 16, gap: 12 }, label: { color: colors.text, fontWeight: '800', fontSize: 13 }, description: { flexShrink: 1, color: colors.textMuted, lineHeight: 20, fontSize: 13 }, fact: { flexDirection: 'row', justifyContent: 'space-between', gap: 14 }, value: { flexShrink: 1, color: colors.text, fontWeight: '700', fontSize: 13, textAlign: 'right' }, attachments: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } });

@@ -12,6 +12,7 @@ import { StateView } from '../components/ui/StateView';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
+import { shadows } from '../theme/shadows';
 import { Conversation } from '../types/api';
 import { groupConversationsByAvailability, resolveConversationMeta } from '../utils/conversations';
 
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
   sectionTitle: { flex: 1, color: colors.text, fontSize: 20, fontWeight: '800' },
   count: { color: colors.textMuted, fontSize: 14 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
   grow: { flex: 1 },
   name: { color: colors.text, fontWeight: '800' },
   person: { color: colors.text, fontSize: 13 },
