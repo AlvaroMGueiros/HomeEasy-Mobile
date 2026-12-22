@@ -1,5 +1,5 @@
 import { AppIcon } from './AppIcon';
-import { useMemo, useState } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { FlatList, Modal, StyleSheet, View } from 'react-native';
 import { Pressable } from './Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,9 +21,11 @@ interface SelectFieldProps {
   required?: boolean;
   searchable?: boolean;
   disabled?: boolean;
+  /** Troca o campo padrão por outro botão, mantendo a mesma lista. */
+  renderTrigger?(open: () => void): ReactNode;
 }
 
-export function SelectField({ label, value, options, onChange, placeholder = 'Selecione uma opção', hint, required = false, searchable = false, disabled = false }: SelectFieldProps) {
+export function SelectField({ label, value, options, onChange, placeholder = 'Selecione uma opção', hint, required = false, searchable = false, disabled = false, renderTrigger }: SelectFieldProps) {
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -37,13 +39,13 @@ export function SelectField({ label, value, options, onChange, placeholder = 'Se
 
   function close() { setVisible(false); setSearchTerm(''); }
 
-  return <View style={styles.field}>
-    <FieldLabel label={label} required={required} style={styles.label} />
+  return <View style={!renderTrigger && styles.field}>
+    {renderTrigger ? renderTrigger(() => setVisible(true)) : <><FieldLabel label={label} required={required} style={styles.label} />
     <Pressable accessibilityRole="button" accessibilityLabel={`${fieldLabel}: ${selectedOption?.label || placeholder}`} accessibilityHint={hint} accessibilityState={{ expanded: visible, disabled }} disabled={disabled} onPress={() => setVisible(true)} style={styles.trigger}>
       <Text style={[styles.value, !selectedOption && styles.placeholder]}>{selectedOption?.label || placeholder}</Text>
       <AppIcon name="chevron-down" size={18} color={colors.textMuted} />
     </Pressable>
-    {hint && <Text style={styles.hint}>{hint}</Text>}
+    {hint && <Text style={styles.hint}>{hint}</Text>}</>}
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={[styles.overlay, { paddingTop: Math.max(insets.top, 20) }]}>
         <Pressable feedback="none" style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Fechar opções" onPress={close} />

@@ -7,7 +7,7 @@ import { ApiError, apiRequest } from '../api/api-client';
 import { HighlightCard } from '../components/professional/HighlightCard';
 import { HighlightsFilters } from '../components/professional/HighlightsFilters';
 import { AppButton } from '../components/ui/AppButton';
-import { AppText } from '../components/ui/AppText';
+import { CityPickerSheet } from '../components/ui/CityPickerSheet';
 import { ChoiceChips } from '../components/ui/ChoiceChips';
 import { IconButton } from '../components/ui/IconButton';
 import { SearchField } from '../components/ui/SearchField';
@@ -28,6 +28,7 @@ export function HighlightsScreen() {
   const [location, setLocation] = useState<HighlightLocation | null>(null);
   const [serviceId, setServiceId] = useState('');
   const [category, setCategory] = useState('');
+  const [cityPickerVisible, setCityPickerVisible] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -107,7 +108,9 @@ export function HighlightsScreen() {
   }
 
   let emptyContent: ReactElement | null = null;
-  if (!loading && !initializing && !error && location) emptyContent = <StateView art="quadro" title="Ainda não há destaques nesta região" message="Quando um profissional publicar fotos de um trabalho, elas aparecem aqui." />;
+  if (!loading && !initializing && !error && location) emptyContent = <StateView art="quadro" title={`Ainda não há destaques em ${location.city}`} message="Quando um profissional publicar fotos de um trabalho, elas aparecem aqui." actionLabel="Ver outra cidade" onAction={() => setCityPickerVisible(true)} />;
+  if (emptyContent && (serviceId || category || searchQuery)) emptyContent = <StateView art="lupa" title="Nenhum destaque com esses filtros" message="Tente outro serviço ou veja tudo o que foi publicado na cidade." actionLabel="Limpar filtros" onAction={() => { setServiceId(''); setCategory(''); setSearchTerm(''); setSearchQuery(''); }} />;
+  if (!initializing && !location) emptyContent = <StateView art="quadro" title="De qual cidade você quer ver?" message="Escolha a cidade para ver os trabalhos publicados por lá." actionLabel="Escolher cidade" onAction={() => setCityPickerVisible(true)} />;
 
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
     <FlatList<Highlight> data={highlights} keyExtractor={highlight => highlight.id} contentContainerStyle={[styles.content, { paddingBottom: tabBarClearance }]}
@@ -117,18 +120,18 @@ export function HighlightsScreen() {
       ListHeaderComponent={<View style={styles.header}>
         <SectionHeader title="Destaques" action={<IconButton icon={showSearch ? 'x' : 'search'} label={showSearch ? 'Fechar busca' : 'Buscar publicações'} accessibilityState={{ expanded: showSearch }} onPress={() => { setShowSearch(current => !current); if (showSearch) setSearchTerm(''); }} />} />
         {showSearch && <SearchField value={searchTerm} onChangeText={setSearchTerm} placeholder="Buscar trabalho ou profissional" />}
-        <HighlightsFilters location={location} services={services} serviceId={serviceId} onApply={(nextLocation, nextServiceId) => { setLocation(nextLocation); setServiceId(nextServiceId); setCategory(''); }} />
+        <HighlightsFilters location={location} services={services} serviceId={serviceId} onOpenCity={() => setCityPickerVisible(true)} onChangeService={nextServiceId => { setServiceId(nextServiceId); setCategory(''); }} />
         <ChoiceChips options={categoryOptions} value={category} onChange={nextCategory => { setCategory(nextCategory); setServiceId(''); }} scrollable compact />
-        {Boolean(serviceId) && <AppText style={styles.filterLabel}>{services.find(service => service.id === serviceId)?.name}</AppText>}
         {(initializing || (loading && !highlights.length)) && <StateView loading message="Carregando destaques..." />}
         {Boolean(error) && <StateView title="Destaques indisponíveis" message={error} onAction={() => void loadPage(hasMore ? page + 1 : 1)} />}
       </View>}
       ListEmptyComponent={emptyContent}
       ListFooterComponent={hasMore && !error ? <View style={styles.more}><AppButton label="Carregar mais" variant="secondary" loading={loading} onPress={() => void loadPage(page + 1)} /></View> : null} />
+    <CityPickerSheet visible={cityPickerVisible} value={location} onSelect={setLocation} onClose={() => setCityPickerVisible(false)} />
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background }, content: { padding: 20, paddingBottom: 36 }, header: { gap: 12, marginBottom: 18 },
-  separator: { height: 22 }, more: { paddingTop: 22 }, filterLabel: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  separator: { height: 22 }, more: { paddingTop: 22 },
 });
