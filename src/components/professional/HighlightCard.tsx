@@ -62,7 +62,7 @@ export function HighlightCard({ highlight, isFavorite = false, favoriteBusy = fa
     {showActions && <View style={styles.actions}>
       {onFavorite && !ownPublication && <Pressable accessibilityRole="button" accessibilityLabel={isFavorite ? 'Remover profissional dos favoritos' : 'Salvar profissional nos favoritos'} accessibilityState={{ selected: isFavorite, disabled: favoriteBusy }} disabled={favoriteBusy} onPress={onFavorite} style={styles.action}><AppIcon name="bookmark" size={18} color={isFavorite ? colors.primary : colors.textMuted} /><AppText style={[styles.actionText, isFavorite && styles.saved]}>{isFavorite ? 'Salvo' : 'Salvar'}</AppText></Pressable>}
       <Pressable accessibilityRole="button" accessibilityLabel="Compartilhar profissional" onPress={() => void sharePublication()} style={styles.action}><AppIcon name="share-2" size={18} color={colors.textMuted} /><AppText style={styles.actionText}>Compartilhar</AppText></Pressable>
-      {!ownPublication && <Pressable accessibilityRole="button" accessibilityLabel={`Solicitar orçamento a ${professional.name}`} onPress={requestQuote} style={[styles.action, styles.quote]}><AppIcon name="message-circle" size={18} color={colors.white} /><AppText style={styles.quoteText}>Solicitar orçamento</AppText></Pressable>}
+      {!ownPublication && <Pressable accessibilityRole="button" accessibilityLabel={`Pedir orçamento a ${professional.name}`} onPress={requestQuote} style={[styles.action, styles.quote]}><AppIcon name="message-circle" size={18} color={colors.white} /><AppText style={styles.quoteText}>Pedir orçamento</AppText></Pressable>}
     </View>}
   </View>;
 }

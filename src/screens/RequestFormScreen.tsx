@@ -118,7 +118,7 @@ export function RequestFormScreen() {
     } catch (error) { Alert.alert(createdRequest.current ? 'Pedido criado, mas faltam fotos' : 'Não foi possível enviar', error instanceof Error ? error.message : 'Revise os dados e tente novamente.'); } finally { sending.current = false; setLoading(false); }
   }
 
-  return <Screen><SectionHeader eyebrow={params.professionalId ? 'Pedir orçamento a este profissional' : 'Pedir orçamentos'} title={params.serviceName} description="Enviar o pedido não confirma a contratação." />
+  return <Screen><SectionHeader title={params.serviceName} description="Enviar o pedido não confirma a contratação." />
     {formError && <StateView title="Perguntas indisponíveis" message={formError} />}
     {loadingForm && <StateView loading message="Carregando as perguntas do serviço..." />}
     <Text style={styles.label}>{requestStepLabels[step]}</Text>

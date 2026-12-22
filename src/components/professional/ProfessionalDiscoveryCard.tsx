@@ -35,9 +35,9 @@ const styles = StyleSheet.create({
   identity: { flex: 1, gap: 3 },
   nameLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1, color: colors.text, fontSize: 16, fontWeight: '500' },
-  meta: { color: colors.textMuted, fontSize: 13 },
+  meta: { color: colors.textMuted, fontSize: 14 },
   score: { alignItems: 'flex-end', gap: 1 },
   rating: { color: colors.text, fontSize: 24, lineHeight: 28, fontWeight: '500', fontVariant: ['tabular-nums'], letterSpacing: -0.5 },
   newLabel: { color: colors.textMuted, fontSize: 15, lineHeight: 28, fontWeight: '500' },
-  jobs: { color: colors.textMuted, fontSize: 11, fontVariant: ['tabular-nums'] },
+  jobs: { color: colors.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] },
 });

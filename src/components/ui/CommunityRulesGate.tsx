@@ -7,7 +7,6 @@ import { colors } from '../../theme/colors';
 import { acceptCommunityRules, hasAcceptedCommunityRules } from '../../utils/communityRules';
 import { AppButton } from './AppButton';
 import { CommunityRulesContent } from './CommunityRulesContent';
-import { StateView } from './StateView';
 
 export function CommunityRulesGate({ userId, onDecline, children }: PropsWithChildren<{ userId: string; onDecline(): void }>) {
   const insets = useSafeAreaInsets();
@@ -29,11 +28,11 @@ export function CommunityRulesGate({ userId, onDecline, children }: PropsWithChi
   }
 
   if (accepted) return children;
+  // Enquanto confere o aceite não abre nada: um Modal que aparece e some junto com um alerta deixa uma camada invisível que trava o toque no Android.
+  if (accepted === null) return null;
   return <Modal visible animationType="slide" onRequestClose={() => undefined}>
     <View style={[styles.sheet, { paddingTop: Math.max(insets.top, 20), paddingBottom: Math.max(insets.bottom, 20) }]}>
-      {accepted === null ? <StateView loading message="Conferindo as regras de uso..." /> : <>
-        <ScrollView contentContainerStyle={styles.content}><Text style={styles.title}>Antes de continuar</Text><Text style={styles.description}>Leia e aceite as regras para usar o HomeEasy e publicar conteúdo.</Text><CommunityRulesContent /><AppButton label="Li e aceito as regras" onPress={() => void accept()} loading={saving} /><AppButton label="Não aceitar e sair" variant="secondary" onPress={onDecline} disabled={saving} /></ScrollView>
-      </>}
+      <ScrollView contentContainerStyle={styles.content}><Text style={styles.title}>Antes de continuar</Text><Text style={styles.description}>Leia e aceite as regras para usar o HomeEasy e publicar conteúdo.</Text><CommunityRulesContent /><AppButton label="Li e aceito as regras" onPress={() => void accept()} loading={saving} /><AppButton label="Não aceitar e sair" variant="secondary" onPress={onDecline} disabled={saving} /></ScrollView>
     </View>
   </Modal>;
 }

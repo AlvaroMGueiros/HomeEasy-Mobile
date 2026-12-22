@@ -1,6 +1,6 @@
 import { AppIcon } from '../components/ui/AppIcon';
 import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/ui/AppText';
@@ -19,6 +19,7 @@ import { colors } from '../theme/colors';
 import { Order, Proposal, ServiceRequest } from '../types/api';
 import { formatCurrency } from '../utils/currency';
 import { formatAppointment } from '../utils/date';
+import { filterOpenOpportunities } from '../utils/opportunity';
 import { groupOrdersByUserRole, summarizeOrders } from '../utils/orderDetails';
 import { calculateProposalTotal, resolveProposalStatusLabel, resolveProposalValidity } from '../utils/proposal';
 
@@ -49,6 +50,7 @@ export function RequestsScreen() {
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const sectionChosen = useRef(false);
 
   const loadRequests = useCallback(() => {
     setLoading(true);
@@ -61,13 +63,19 @@ export function RequestsScreen() {
     ])
       .then(([requestList, opportunityList, proposalList, orderList]) => {
         setRequests(requestList);
-        setOpportunities(opportunityList);
+        setOpportunities(filterOpenOpportunities(opportunityList, proposalList));
         setProposals(proposalList);
         setOrders(orderList);
+        // Quem só trabalha pelo aplicativo já abre na parte do trabalho. Depois disso vale a escolha da pessoa.
+        if (!sectionChosen.current) {
+          sectionChosen.current = true;
+          const { hiredOrders: hired, acceptedJobs: jobs } = groupOrdersByUserRole(orderList, user?.id);
+          if (!hired.length && !requestList.length && (jobs.length || proposalList.length)) setSection('jobs');
+        }
       })
       .catch(currentError => setError(currentError instanceof Error ? currentError.message : 'Não foi possível carregar suas solicitações e pedidos.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [user?.id]);
 
   useFocusEffect(useCallback(() => { void loadRequests(); }, [loadRequests]));
 
@@ -82,32 +90,32 @@ export function RequestsScreen() {
     <SectionHeader title="Meus serviços" />
     <ChoiceChips value={isProfessionalSection ? 'professional' : 'client'} onChange={role => setSection(role === 'professional' ? 'jobs' : 'orders')} options={roleOptions} segmented />
     <ChoiceChips value={section} onChange={setSection} options={visibleSectionOptions} tabs />
-    {!loading && !error && (section === 'orders' || section === 'jobs') && <ServiceActivitySummary {...orderSummary} />}
+    {!loading && !error && (section === 'orders' || section === 'jobs') && visibleOrders.length > 0 && <ServiceActivitySummary {...orderSummary} />}
     {section === 'requests' && <AppButton label="Pedir um novo orçamento" icon={<AppIcon name="plus" size={19} color={colors.white} />} onPress={() => navigation.navigate('Services')} />}
     {loading && <StateView loading message="Carregando solicitações e pedidos..." />}
     {Boolean(error) && <StateView icon="alert-circle" title="Não foi possível atualizar" message={error} onAction={() => void loadRequests()} />}
     {!loading && !error && <>
-      <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{sectionTitles[section]}</Text><Text style={styles.count}>{sectionCount} {sectionCount === 1 ? 'serviço' : 'serviços'}</Text></View>
+      {sectionCount > 0 && <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{sectionTitles[section]}</Text><Text style={styles.count}>{sectionCount}</Text></View>}
 
       {section === 'requests' && <>
-        {!requests.length && <StateView icon="file-text" title="Nenhum pedido de orçamento" message="Descreva o que precisa e receba propostas de profissionais da região." />}
+        {!requests.length && <StateView art="prancheta" title="Nenhum pedido de orçamento" message="Descreva o que precisa e receba propostas de profissionais da região." />}
         {requests.map(request => <ServiceActivityCard key={request.id} title={request.service?.name || 'Serviço'} status={request.status} description={request.description} location={`${request.city}, ${request.state}`} summary={`${request.proposalCount} ${request.proposalCount === 1 ? 'proposta recebida' : 'propostas recebidas'}`} actionLabel="Ver pedido de orçamento" onPress={() => navigation.navigate('RequestDetail', { requestId: request.id })} />)}
       </>}
 
       {section === 'proposals' && <>
-        {!proposals.length && <StateView icon="send" title="Nenhuma proposta enviada" message="Veja os pedidos da sua região e envie seu primeiro orçamento." actionLabel="Ver oportunidades" onAction={() => setSection('opportunities')} />}
+        {!proposals.length && <StateView art="correio" title="Nenhuma proposta enviada" message="Veja os pedidos da sua região e envie seu primeiro orçamento." actionLabel="Ver oportunidades" onAction={() => setSection('opportunities')} />}
         {proposals.map(proposal => <ServiceActivityCard key={proposal.id} title={proposal.request?.service?.name || 'Proposta enviada'} status={proposal.status} statusLabel={resolveProposalStatusLabel(proposal.status)} description={proposal.request?.description || proposal.message} summary={formatCurrency(calculateProposalTotal(proposal))} actionLabel="Ver orçamento" onPress={() => navigation.navigate('RequestDetail', { requestId: proposal.requestId })}><Text style={styles.detail}>{resolveProposalValidity(proposal.validUntil, proposal.status)}</Text></ServiceActivityCard>)}
       </>}
 
       {section === 'opportunities' && <>
-        {!opportunities.length && <StateView icon="search" title="Nenhuma oportunidade agora" message="Pedidos da sua região para os serviços que você oferece aparecem aqui." />}
-        {opportunities.map(opportunity => <ServiceActivityCard key={opportunity.id} title={opportunity.service?.name || 'Serviço'} status={opportunity.status} statusLabel={opportunity.preferredProfessionalId ? 'Solicitação direta para você' : 'Oportunidade'} description={opportunity.description} location={`${opportunity.city}, ${opportunity.state}`} summary={`${opportunity.proposalCount} de ${opportunity.maximumProposals} propostas`} actionLabel="Ver oportunidade" onPress={() => navigation.navigate('RequestDetail', { requestId: opportunity.id })}><OpportunityMatch score={opportunity.matchScore} reasons={opportunity.matchReasons} /></ServiceActivityCard>)}
+        {!opportunities.length && <StateView art="lupa" title="Nenhuma oportunidade agora" message="Pedidos da sua região para os serviços que você oferece aparecem aqui." />}
+        {opportunities.map(opportunity => <ServiceActivityCard key={opportunity.id} title={opportunity.service?.name || 'Serviço'} status={opportunity.status} statusLabel={opportunity.preferredProfessionalId ? 'Pedido direto para você' : null} description={opportunity.description} location={`${opportunity.city}, ${opportunity.state}`} summary={`${opportunity.proposalCount} de ${opportunity.maximumProposals} propostas`} actionLabel="Ver oportunidade" onPress={() => navigation.navigate('RequestDetail', { requestId: opportunity.id })}><OpportunityMatch score={opportunity.matchScore} reasons={opportunity.matchReasons} /></ServiceActivityCard>)}
       </>}
 
       {(section === 'orders' || section === 'jobs') && <>
         {!visibleOrders.length && (section === 'jobs'
-          ? <StateView icon="briefcase" title="Você ainda não tem trabalhos" message="Quando um cliente escolher a sua proposta, o atendimento aparece aqui." actionLabel="Ver oportunidades" onAction={() => setSection('opportunities')} />
-          : <StateView icon="briefcase" title="Você ainda não contratou um serviço" message="Quando você escolher uma proposta, o atendimento aparece aqui com data, valor e andamento." actionLabel="Buscar serviços" onAction={() => navigation.navigate('Services')} />)}
+          ? <StateView art="prancheta" title="Você ainda não tem trabalhos" message="Quando um cliente escolher a sua proposta, o atendimento aparece aqui." actionLabel="Ver oportunidades" onAction={() => setSection('opportunities')} />
+          : <StateView art="prancheta" title="Você ainda não contratou um serviço" message="Quando você escolher uma proposta, o atendimento aparece aqui com data, valor e andamento." actionLabel="Buscar serviços" onAction={() => navigation.navigate('Services')} />)}
         {visibleOrders.map(order => <ServiceActivityCard key={order.id} title={order.request.service?.name || 'Serviço'} status={order.status} location={`${order.request.city}, ${order.request.state}`} appointment={formatAppointment(order.scheduledAt)} summaryLabel="Valor do serviço" summary={formatCurrency(Number(order.agreedPrice))} actionLabel="Ver atendimento" onPress={() => navigation.navigate('OrderDetail', { orderId: order.id })} />)}
       </>}
     </>}
@@ -116,7 +124,7 @@ export function RequestsScreen() {
 
 const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  sectionTitle: { flex: 1, color: colors.text, fontSize: 23, fontWeight: '800' },
-  count: { color: colors.textMuted, fontSize: 13 },
-  detail: { color: colors.textMuted, fontSize: 12, lineHeight: 18 }
+  sectionTitle: { flex: 1, color: colors.text, fontSize: 18, fontWeight: '500' },
+  count: { color: colors.textMuted, fontSize: 14, fontVariant: ['tabular-nums'] },
+  detail: { color: colors.textMuted, fontSize: 13, lineHeight: 18 }
 });

@@ -2,12 +2,13 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from './AppText';
 import { communityRules, communityRulesVersion } from '../../config/communityRules';
+import { formatIsoDateForDisplay } from '../../utils/date';
 import { colors } from '../../theme/colors';
 import { shadows } from '../../theme/shadows';
 
 export function CommunityRulesContent() {
   return <View style={styles.content}>
-    <Text style={styles.description}>Estas regras valem para perfis, fotos, pedidos, orçamentos, avaliações e conversas. Versão: {communityRulesVersion}.</Text>
+    <Text style={styles.description}>Estas regras valem para perfis, fotos, pedidos, orçamentos, avaliações e conversas. Última atualização: {formatIsoDateForDisplay(communityRulesVersion)}.</Text>
     {communityRules.map(rule => <View key={rule.title} style={styles.card}><Text style={styles.title}>{rule.title}</Text><Text style={styles.description}>{rule.description}</Text></View>)}
   </View>;
 }

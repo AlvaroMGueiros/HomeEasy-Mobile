@@ -28,5 +28,5 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: colors.border },
   tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, marginBottom: -1, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabActive: { borderBottomColor: colors.primary }, tabLabel: { color: colors.textMuted, fontSize: 14, fontWeight: '600' }, tabLabelActive: { color: colors.primary },
-  active: { backgroundColor: colors.text, borderColor: colors.text }, label: { color: colors.textMuted, fontWeight: '500' }, compactLabel: { fontSize: 12, fontWeight: '600' }, activeLabel: { color: colors.white },
+  active: { backgroundColor: colors.primary, borderColor: colors.primary }, label: { color: colors.textMuted, fontWeight: '500' }, compactLabel: { fontSize: 12, fontWeight: '600' }, activeLabel: { color: colors.white },
 });

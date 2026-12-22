@@ -3,5 +3,5 @@ import { Screen } from '../components/ui/Screen';
 import { SectionHeader } from '../components/ui/SectionHeader';
 
 export function CommunityRulesScreen() {
-  return <Screen><SectionHeader eyebrow="Segurança" title="Regras de uso e moderação" /><CommunityRulesContent /></Screen>;
+  return <Screen><SectionHeader title="Regras de uso e moderação" /><CommunityRulesContent /></Screen>;
 }

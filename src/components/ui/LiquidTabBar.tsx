@@ -2,6 +2,8 @@ import type { BottomTabBarButtonProps, BottomTabBarProps } from '@react-navigati
 import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
 import { floatingTabBar } from '../../navigation/tabBar';
 import { colors } from '../../theme/colors';
 import { AppText as Text } from './AppText';
@@ -9,11 +11,11 @@ import { GlassSurface } from './GlassSurface';
 import { liquidSprings, useReduceMotionRef } from './liquidMotion';
 import { Pressable } from './Pressable';
 
-const lensInset = 4;
+const lens = { width: 56, height: 32, top: 8 };
 
 /**
- * Barra de abas no estilo liquid glass: cápsula de vidro flutuante e uma "lente" que viaja até a
- * aba escolhida. Na partida a lente ganha um impulso que a alarga e achata; largura e altura
+ * Barra de abas no estilo liquid glass: cápsula de vidro flutuante e uma "lente" atrás do ícone que
+ * viaja até a aba escolhida. Na partida a lente ganha um impulso que a alarga e achata; largura e altura
  * voltam com molas diferentes (bilalgursen/liquid-glass), então ela chega balançando como uma gota.
  */
 export function LiquidTabBar({ state, descriptors, navigation, insets }: BottomTabBarProps) {
@@ -46,10 +48,16 @@ export function LiquidTabBar({ state, descriptors, navigation, insets }: BottomT
     ? position.interpolate({ inputRange: [0, count - 1], outputRange: [0, (count - 1) * itemWidth] })
     : 0;
 
-  return <View pointerEvents="box-none" style={[styles.container, { bottom: insets.bottom + floatingTabBar.gap }]}>
+  const fadeHeight = insets.bottom + floatingTabBar.gap + floatingTabBar.height + 20;
+  return <>
+    <Svg pointerEvents="none" style={[styles.fade, { height: fadeHeight }]} width="100%" height={fadeHeight}>
+      <Defs><LinearGradient id="tabBarFade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={colors.background} stopOpacity={0} /><Stop offset="0.35" stopColor={colors.background} stopOpacity={1} /></LinearGradient></Defs>
+      <Rect width="100%" height="100%" fill="url(#tabBarFade)" />
+    </Svg>
+    <View pointerEvents="box-none" style={[styles.container, { bottom: insets.bottom + floatingTabBar.gap }]}>
     <GlassSurface radius={floatingTabBar.radius} style={styles.bar}>
       <View accessibilityRole="tablist" style={styles.row} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-        {width > 0 && <Animated.View pointerEvents="none" style={[styles.lens, { width: itemWidth - lensInset * 2, transform: [{ translateX }, { scaleX }, { scaleY }] }]} />}
+        {width > 0 && <Animated.View pointerEvents="none" style={[styles.lens, { left: (itemWidth - lens.width) / 2, transform: [{ translateX }, { scaleX }, { scaleY }] }]} />}
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = state.index === index;
@@ -65,30 +73,34 @@ export function LiquidTabBar({ state, descriptors, navigation, insets }: BottomT
             return <View key={route.key} style={styles.item}>{options.tabBarButton(buttonProps)}</View>;
           }
 
-          const color = focused ? colors.white : colors.textMuted;
           return <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label} onPress={onPress} onLongPress={onLongPress} style={styles.item}>
-            {options.tabBarIcon?.({ focused, color, size: 22 })}
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, { color }]}>{label}</Text>
+            <View style={styles.icon}>{options.tabBarIcon?.({ focused, color: focused ? colors.white : colors.textMuted, size: 22 })}</View>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, focused && styles.focusedLabel]}>{label}</Text>
           </Pressable>;
         })}
       </View>
     </GlassSurface>
-  </View>;
+    </View>
+  </>;
 }
 
 const styles = StyleSheet.create({
+  // O conteúdo some antes de chegar embaixo da barra, para nenhum texto vazar entre ela e a borda.
+  fade: { position: 'absolute', right: 0, bottom: 0, left: 0 },
   container: { position: 'absolute', right: 12, left: 12, height: floatingTabBar.height },
   bar: { flex: 1 },
   row: { flex: 1, flexDirection: 'row' },
   lens: {
     position: 'absolute',
-    top: 6,
-    bottom: 6,
-    left: lensInset,
-    borderRadius: floatingTabBar.radius - 6,
-    backgroundColor: colors.text,
+    top: lens.top,
+    width: lens.width,
+    height: lens.height,
+    borderRadius: lens.height / 2,
+    backgroundColor: colors.primary,
   },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  customButton: { flex: 1, alignSelf: 'stretch', paddingBottom: 9 },
-  label: { fontSize: 10, fontWeight: '500', paddingHorizontal: 2 },
+  item: { flex: 1, alignItems: 'center', paddingTop: lens.top, gap: 3 },
+  icon: { height: lens.height, alignItems: 'center', justifyContent: 'center' },
+  customButton: { flex: 1, alignSelf: 'stretch' },
+  label: { color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: '500' },
+  focusedLabel: { color: colors.primary },
 });

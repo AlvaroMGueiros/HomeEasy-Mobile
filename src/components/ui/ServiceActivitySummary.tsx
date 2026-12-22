@@ -1,27 +1,21 @@
-import { AppIcon } from './AppIcon';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
+import { shadows } from '../../theme/shadows';
 
 export function ServiceActivitySummary({ attentionCount, completedCount }: { attentionCount: number; completedCount: number }) {
-  return <View style={styles.row}>{[
-    { key: 'attention', title: 'Precisam de atenção', count: attentionCount, icon: 'clock' as const, success: false },
-    { key: 'completed', title: 'Concluídos', count: completedCount, icon: 'check-circle' as const, success: true }
-  ].map(summary => <View key={summary.key} style={[styles.card, summary.success && styles.successCard]}>
-    <View style={styles.top}><View style={[styles.icon, summary.success && styles.successIcon]}><AppIcon name={summary.icon} size={22} color={summary.success ? colors.success : colors.warning} /></View><Text style={[styles.count, summary.success && styles.successCount]}>{summary.count}</Text></View>
-    <Text style={styles.title}>{summary.title}</Text>
-  </View>)}</View>;
+  return <View style={styles.card}>
+    <View style={styles.item}><Text style={styles.count}>{attentionCount}</Text><Text style={styles.title}>em aberto</Text></View>
+    <View style={styles.divider} />
+    <View style={styles.item}><Text style={styles.count}>{completedCount}</Text><Text style={styles.title}>{completedCount === 1 ? 'concluído' : 'concluídos'}</Text></View>
+  </View>;
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10 },
-  card: { flex: 1, padding: 12, gap: 8, borderRadius: 18, borderWidth: 1, borderColor: colors.warningBorder, backgroundColor: colors.warningSurface },
-  successCard: { borderColor: colors.coverAccent, backgroundColor: colors.successSurface },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  icon: { width: 38, height: 38, borderRadius: 20, backgroundColor: colors.warningSoft, alignItems: 'center', justifyContent: 'center' },
-  successIcon: { backgroundColor: colors.successSoft },
-  count: { color: colors.warning, fontSize: 17, fontWeight: '800' },
-  successCount: { color: colors.success },
-  title: { color: colors.text, fontSize: 13, fontWeight: '800' }
+  card: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  item: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  divider: { width: 1, alignSelf: 'stretch', marginRight: 16, backgroundColor: colors.line },
+  count: { color: colors.text, fontSize: 26, lineHeight: 32, fontWeight: '500', letterSpacing: -0.5, fontVariant: ['tabular-nums'] },
+  title: { color: colors.textMuted, fontSize: 14 },
 });

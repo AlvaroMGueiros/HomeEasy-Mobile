@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   loading: { width: 220, height: 220, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.surface },
   fallback: { width: 220, height: 90, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.surface },
   fallbackText: { color: colors.textMuted, fontSize: 12 },
-  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20, backgroundColor: colors.overlay },
+  overlay: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 20, backgroundColor: colors.photoOverlay },
   expandedImage: { width: '100%', height: '82%' },
   close: { color: colors.white, fontWeight: '800' }
 });

@@ -1,8 +1,6 @@
-import { AppIcon } from '../components/ui/AppIcon';
-import { NavigationProp, RouteProp, useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
+import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 import { ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
-import { Pressable } from '../components/ui/Pressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApiError, apiRequest } from '../api/api-client';
@@ -11,10 +9,11 @@ import { HighlightsFilters } from '../components/professional/HighlightsFilters'
 import { AppButton } from '../components/ui/AppButton';
 import { AppText } from '../components/ui/AppText';
 import { ChoiceChips } from '../components/ui/ChoiceChips';
+import { IconButton } from '../components/ui/IconButton';
 import { SearchField } from '../components/ui/SearchField';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
-import { AppTabParamList, RootStackParamList } from '../navigation/types';
+import { AppTabParamList } from '../navigation/types';
 import { useTabBarClearance } from '../navigation/tabBar';
 import { colors } from '../theme/colors';
 import { Favorite, Service, UserProfile } from '../types/api';
@@ -25,7 +24,6 @@ import { buildHighlightCategoryOptions, buildHighlightsQuery, mergeHighlights, r
 
 export function HighlightsScreen() {
   const tabBarClearance = useTabBarClearance();
-  const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const { params } = useRoute<RouteProp<AppTabParamList, 'Highlights'>>();
   const [location, setLocation] = useState<HighlightLocation | null>(null);
   const [serviceId, setServiceId] = useState('');
@@ -109,7 +107,7 @@ export function HighlightsScreen() {
   }
 
   let emptyContent: ReactElement | null = null;
-  if (!loading && !initializing && !error && location) emptyContent = <View style={styles.empty}><AppIcon name="star" size={40} color={colors.primary} /><AppText style={styles.emptyTitle}>Ainda não há destaques nesta região</AppText><AppButton label="Publicar meu trabalho" variant="secondary" onPress={() => navigation.navigate('MyHighlights')} /></View>;
+  if (!loading && !initializing && !error && location) emptyContent = <StateView art="quadro" title="Ainda não há destaques nesta região" message="Quando um profissional publicar fotos de um trabalho, elas aparecem aqui." />;
 
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
     <FlatList<Highlight> data={highlights} keyExtractor={highlight => highlight.id} contentContainerStyle={[styles.content, { paddingBottom: tabBarClearance }]}
@@ -117,7 +115,7 @@ export function HighlightsScreen() {
       ItemSeparatorComponent={() => <View style={styles.separator} />}
       refreshing={loading && page === 1} onRefresh={() => void loadPage()} initialNumToRender={3} maxToRenderPerBatch={3} windowSize={5}
       ListHeaderComponent={<View style={styles.header}>
-        <View style={styles.titleRow}><View style={styles.grow}><SectionHeader title="Destaques" /></View><Pressable accessibilityRole="button" accessibilityLabel="Buscar publicações" accessibilityState={{ expanded: showSearch }} onPress={() => { setShowSearch(current => !current); if (showSearch) setSearchTerm(''); }} style={styles.publish}><AppIcon name="search" size={22} color={colors.primary} /></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Publicar trabalho" onPress={() => navigation.navigate('CreateHighlight')} style={[styles.publish, styles.create]}><AppIcon name="plus" size={25} color={colors.white} /></Pressable></View>
+        <SectionHeader title="Destaques" action={<IconButton icon={showSearch ? 'x' : 'search'} label={showSearch ? 'Fechar busca' : 'Buscar publicações'} accessibilityState={{ expanded: showSearch }} onPress={() => { setShowSearch(current => !current); if (showSearch) setSearchTerm(''); }} />} />
         {showSearch && <SearchField value={searchTerm} onChangeText={setSearchTerm} placeholder="Buscar trabalho ou profissional" />}
         <HighlightsFilters location={location} services={services} serviceId={serviceId} onApply={(nextLocation, nextServiceId) => { setLocation(nextLocation); setServiceId(nextServiceId); setCategory(''); }} />
         <ChoiceChips options={categoryOptions} value={category} onChange={nextCategory => { setCategory(nextCategory); setServiceId(''); }} scrollable compact />
@@ -131,7 +129,6 @@ export function HighlightsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background }, content: { padding: 14, paddingBottom: 36 }, header: { gap: 12, marginBottom: 18 }, create: { backgroundColor: colors.primary },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 }, grow: { flex: 1 }, publish: { width: 46, height: 46, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  separator: { height: 22 }, empty: { alignItems: 'center', paddingVertical: 48, gap: 20 }, emptyTitle: { fontSize: 18, color: colors.text, fontWeight: '700', textAlign: 'center' }, more: { paddingTop: 22 }, filterLabel: { color: colors.primary, fontSize: 13, fontWeight: '700' },
+  root: { flex: 1, backgroundColor: colors.background }, content: { padding: 20, paddingBottom: 36 }, header: { gap: 12, marginBottom: 18 },
+  separator: { height: 22 }, more: { paddingTop: 22 }, filterLabel: { color: colors.primary, fontSize: 13, fontWeight: '700' },
 });

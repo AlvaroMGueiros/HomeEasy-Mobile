@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText as Text } from './AppText';
 import { colors } from '../../theme/colors';
-import { shadows } from '../../theme/shadows';
 import { normalizeSearchText } from '../../utils/service-search';
 import { ChoiceOption } from './ChoiceChips';
 import { SearchField } from './SearchField';
@@ -62,7 +61,7 @@ export function SelectField({ label, value, options, onChange, placeholder = 'Se
 
 const styles = StyleSheet.create({
   field: { gap: 8 }, label: { color: colors.text, fontWeight: '800' },
-  trigger: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card },
+  trigger: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.fieldBorder, backgroundColor: colors.surface },
   value: { flex: 1, color: colors.text, fontSize: 15 }, placeholder: { color: colors.textMuted },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
   overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },

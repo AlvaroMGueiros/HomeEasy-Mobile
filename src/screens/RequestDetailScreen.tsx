@@ -99,14 +99,15 @@ export function RequestDetailScreen() {
   }
   const step = request.status === 'completed' ? 3 : request.status === 'scheduled' || request.status === 'in_progress' ? 2 : accepted ? 2 : request.proposalCount > 0 ? 1 : 0;
   const details = [
-    { key: 'place', label: 'Local', value: [request.address, `${request.city}/${request.state}`].filter(Boolean).join(', ') },
+    // Rua e número são do cliente. O profissional só recebe o endereço completo no atendimento, depois do aceite.
+    { key: 'place', label: 'Local', value: [isOwner && request.address, `${request.city}/${request.state}`].filter(Boolean).join(', ') },
     { key: 'when', label: 'Quando', value: request.preferredAt ? new Date(request.preferredAt).toLocaleString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : resolveEnumLabel(request.urgency || 'flexible') },
     { key: 'count', label: 'Propostas', value: `${request.proposalCount} de ${request.maximumProposals}` },
   ];
 
   return <Screen>
     <View style={styles.intro}>
-      <Text style={styles.kicker}>Pedido de {serviceName.toLowerCase()}</Text>
+      {headline !== serviceName && <Text style={styles.kicker}>Pedido de {serviceName.toLowerCase()}</Text>}
       <Text accessibilityRole="header" style={styles.headline}>{headline}</Text>
     </View>
     <View accessibilityLabel={`Etapa ${step + 1} de 4: ${trail[step]}`} style={styles.trail}>
@@ -134,8 +135,8 @@ export function RequestDetailScreen() {
         { value: ProposalSort.FastestResponse, label: 'Resposta mais rápida' }
       ]} />}
       {!proposals.length && (closed
-        ? <StateView icon="inbox" title="Pedido encerrado sem propostas" message="O prazo acabou antes de alguém responder. Faça um novo pedido para receber orçamentos." actionLabel="Fazer novo pedido" onAction={() => navigation.navigate('Services')} />
-        : <StateView icon="inbox" title="Nenhuma proposta ainda" message="Os profissionais da região podem responder ao seu pedido. Você recebe um aviso quando chegar uma proposta." />)}
+        ? <StateView art="correio" title="Pedido encerrado sem propostas" message="O prazo acabou antes de alguém responder. Faça um novo pedido para receber orçamentos." actionLabel="Fazer novo pedido" onAction={() => navigation.navigate('Services')} />
+        : <StateView art="correio" title="Nenhuma proposta ainda" message="Os profissionais da região podem responder ao seu pedido. Você recebe um aviso quando chegar uma proposta." />)}
       {!comparing && sortedProposals.map(proposal => {
         const professional = proposal.professional;
         const rating = professional?.metrics?.averageRating;

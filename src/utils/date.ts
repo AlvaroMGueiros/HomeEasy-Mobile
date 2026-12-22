@@ -63,3 +63,14 @@ export function formatAppointmentTimeRange(dateValue?: string | null, durationMi
   if (formatIsoDate(startDate) !== formatIsoDate(endDate)) range += ` (${formatAppointmentDay(endDate.toISOString())})`;
   return range;
 }
+
+/** Data curta para listas: a hora se foi hoje, "Ontem", ou o dia. */
+export function formatMoment(dateValue: string, now = new Date()) {
+  const date = new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return '';
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (formatIsoDate(date) === formatIsoDate(now)) return new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(date);
+  if (formatIsoDate(date) === formatIsoDate(yesterday)) return 'Ontem';
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat('pt-BR', sameYear ? { day: 'numeric', month: 'short' } : { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date).replace('.', '');
+}

@@ -1,13 +1,15 @@
 import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { apiRequest, clearSession, endSession, readStoredUser, storeSession, storeUser } from '../api/api-client';
+import { apiRequest, clearSession, endSession, onSessionExpired, readStoredUser, storeSession, storeUser } from '../api/api-client';
 import { unregisterPushNotifications } from '../notifications/push-notifications';
 import { AuthenticatedUser, AuthResponse } from '../types/api';
 
 interface AuthContextValue {
   user: AuthenticatedUser | null;
   loading: boolean;
+  /** A sessão terminou sozinha: a tela de entrada explica por que a pessoa voltou para lá. */
+  sessionExpired: boolean;
   login(email: string, password: string): Promise<void>;
   loginWithGoogle(idToken: string, birthDate?: string): Promise<void>;
   register(name: string, email: string, password: string, birthDate: string): Promise<void>;
@@ -22,13 +24,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthenticatedUser | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => onSessionExpired(() => { setUser(null); setSessionExpired(true); }), []);
+  useEffect(() => { if (user) setSessionExpired(false); }, [user]);
   useEffect(() => {
     Promise.all([readStoredUser(), new Promise(resolve => setTimeout(resolve, 1800))])
       .then(([storedUser]) => setUser(storedUser))
       .finally(() => setLoading(false));
   }, []);
   const value = useMemo(() => ({
-    user, loading,
+    user, loading, sessionExpired,
     async login(email: string, password: string) {
       const session = await apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }, false);
       await storeSession(session); setUser(session.user);
@@ -63,7 +68,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       catch { Alert.alert('Conta desconectada neste aparelho', 'Não foi possível confirmar a revogação no servidor. Conecte-se à internet e entre novamente para gerenciar sua sessão.'); }
       finally { setUser(null); }
     }
-  }), [user, loading]);
+  }), [user, loading, sessionExpired]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

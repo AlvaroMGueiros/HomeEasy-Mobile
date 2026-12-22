@@ -50,11 +50,11 @@ export function VerificationScreen() {
   }
 
   return <Screen>
-    <SectionHeader eyebrow="Confiança e segurança" title="Confirmar seus documentos" description="Documentos privados, visíveis apenas à nossa equipe." />
+    <SectionHeader title="Confirmar seus documentos" description="Documentos privados, visíveis apenas à nossa equipe." />
     <ChoiceChips value={type} onChange={setType} options={[{ value: 'identity', label: 'Documento com foto' }, { value: 'address_proof', label: 'Comprovante de endereço' }, { value: 'professional_certificate', label: 'Certificado de curso' }]} />
     <Text style={styles.notes}>{documentInstructions[type]}</Text>
     <AppButton label="Escolher foto e enviar documento" onPress={submit} loading={loading} />
-    {!documents.length && <StateView icon="file" title="Nenhum documento enviado" />}
+    {!documents.length && <StateView art="selo" title="Nenhum documento enviado" message="Quem confirma os documentos recebe o selo de verificado no perfil." />}
     {documents.map(document => <View key={document.id} style={styles.card}>
       <Text style={styles.title}>{resolveEnumLabel(document.type)}</Text>
       <Text style={styles.status}>{resolveStatusLabel(document.status)}</Text>

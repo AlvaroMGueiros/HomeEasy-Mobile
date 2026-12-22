@@ -24,7 +24,7 @@ export function PrivacyPolicyScreen() {
   }
 
   return <Screen>
-    <SectionHeader eyebrow="Privacidade e dados" title="Como cuidamos das suas informações" description="Última atualização: 8 de setembro de 2026." />
+    <SectionHeader title="Como cuidamos das suas informações" description="Última atualização: 8 de setembro de 2026." />
     <View style={styles.card}>
       <Text style={styles.title}>Dados utilizados</Text>
       <Text style={styles.text}>Tratamos os dados de cadastro, perfil, localização, solicitações, propostas, pedidos, mensagens, avaliações e arquivos necessários para prestar e proteger os serviços do HomeEasy.</Text>

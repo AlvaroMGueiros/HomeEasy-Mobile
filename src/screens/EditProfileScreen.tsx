@@ -1,6 +1,6 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { Pressable } from '../components/ui/Pressable';
 
 import { AppText as Text } from '../components/ui/AppText';
@@ -112,15 +112,16 @@ export function EditProfileScreen() {
   return (
     <Screen>
       <SectionHeader
-        eyebrow="Minha conta"
         title="Editar perfil"
       />
       <ChoiceChips value={section} onChange={setSection} options={[{ value: ProfileEditorSection.Personal, label: 'Dados pessoais' }, { value: ProfileEditorSection.Professional, label: 'Perfil profissional' }]} />
       {section === ProfileEditorSection.Professional ? <ProfessionalPresentationEditor /> : <>
-        <UserAvatar name={profile.name} mediaId={profile.profilePhotoMediaId} size={104} />
-        <Pressable style={styles.photoButton} onPress={choosePhoto}>
-          <Text style={styles.photoLabel}>Alterar foto</Text>
-        </Pressable>
+        <View style={styles.photoRow}>
+          <UserAvatar name={profile.name} mediaId={profile.profilePhotoMediaId} size={80} />
+          <Pressable accessibilityRole="button" style={styles.photoButton} onPress={choosePhoto}>
+            <Text style={styles.photoLabel}>Alterar foto</Text>
+          </Pressable>
+        </View>
         <FormField {...formCopy.name} required value={profile.name} onChangeText={value => update('name', value)} />
         <FormField
           {...formCopy.phone}
@@ -170,14 +171,16 @@ export function EditProfileScreen() {
 
 const styles = StyleSheet.create({
   loading: { color: colors.textMuted },
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   photoButton: {
     minHeight: 48,
+    paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
+    borderRadius: 24,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.primary
+    borderColor: colors.fieldBorder
   },
   photoLabel: { color: colors.primary, fontWeight: '800' }
 });

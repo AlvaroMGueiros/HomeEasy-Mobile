@@ -42,18 +42,18 @@ export function ConversationsScreen() {
   const visibleConversations = section === 'active' ? activeConversations : closedConversations;
 
   return <Screen>
-    <SectionHeader title="Conversas" />
+    <SectionHeader title="Mensagens" />
     <ChoiceChips value={section} onChange={setSection} options={sectionOptions} segmented />
     {loading && <StateView loading message="Carregando conversas..." />}
-    {Boolean(error) && <StateView message={error} />}
+    {Boolean(error) && <StateView icon="alert-circle" title="Mensagens indisponíveis" message={error} />}
     {!loading && !error && <>
-    <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{section === 'active' ? 'Conversas em andamento' : 'Conversas encerradas'}</Text><Text style={styles.count}>{visibleConversations.length}</Text></View>
-    {!visibleConversations.length && <StateView icon={section === 'active' ? 'message-circle' : 'archive'} title={section === 'active' ? 'Nenhuma conversa em andamento' : 'Nenhuma conversa encerrada'} message={section === 'active' ? 'Cada conversa fica ligada a um atendimento. Ela aparece aqui quando um serviço é combinado.' : 'Conversas de atendimentos finalizados ficam guardadas aqui.'} />}
-    {visibleConversations.map(conversation => <Pressable
+    {!visibleConversations.length && <StateView art="balao" title={section === 'active' ? 'Nenhuma conversa em andamento' : 'Nenhuma conversa encerrada'} message={section === 'active' ? 'Cada conversa fica ligada a um atendimento. Ela aparece aqui quando um serviço é combinado.' : 'Conversas de atendimentos finalizados ficam guardadas aqui.'} />}
+    {visibleConversations.length > 0 && <View style={styles.list}>{visibleConversations.map((conversation, index) => <Pressable
       key={conversation.id}
       accessibilityRole="button"
       accessibilityLabel={`Abrir conversa de ${conversation.service.name} com ${conversation.otherUser.name}`}
-      style={styles.card}
+      feedback="opacity"
+      style={[styles.row, index > 0 && styles.separated]}
       onPress={() => navigation.navigate('Chat', {
         conversationId: conversation.id,
         otherUserId: conversation.otherUser.id,
@@ -62,26 +62,28 @@ export function ConversationsScreen() {
         isWritable: conversation.isWritable
       })}
     >
-      <UserAvatar name={conversation.otherUser.name} mediaId={conversation.otherUser.profilePhotoMediaId} size={46} />
+      <UserAvatar name={conversation.otherUser.name} mediaId={conversation.otherUser.profilePhotoMediaId} size={48} />
       <View style={styles.grow}>
-        <Text style={styles.name}>{conversation.service.name}</Text>
-        <Text style={styles.person}>{conversation.otherUser.name}</Text>
-        <Text style={styles.meta}>{resolveConversationMeta(conversation)}</Text>
+        <Text style={styles.name} numberOfLines={1}>{conversation.otherUser.name}</Text>
+        <Text style={styles.meta} numberOfLines={1}>{conversation.service.name}</Text>
       </View>
-      {conversation.unreadCount > 0 && <Text style={styles.badge}>{conversation.unreadCount}</Text>}
-    </Pressable>)}
+      <View style={styles.side}>
+        <Text style={styles.time}>{resolveConversationMeta(conversation)}</Text>
+        {conversation.unreadCount > 0 && <Text style={styles.badge}>{conversation.unreadCount}</Text>}
+      </View>
+    </Pressable>)}</View>}
     </>}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: 'space-between' },
-  sectionTitle: { flex: 1, color: colors.text, fontSize: 20, fontWeight: '800' },
-  count: { color: colors.textMuted, fontSize: 14 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
-  grow: { flex: 1 },
-  name: { color: colors.text, fontWeight: '800' },
-  person: { color: colors.text, fontSize: 13 },
-  meta: { color: colors.textMuted, fontSize: 12 },
-  badge: { color: colors.white, backgroundColor: colors.accent, minWidth: 24, padding: 4, borderRadius: 12, textAlign: 'center', fontWeight: '800' }
+  list: { paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  separated: { borderTopWidth: 1, borderTopColor: colors.line },
+  grow: { flex: 1, gap: 2 },
+  name: { color: colors.text, fontSize: 16, fontWeight: '500' },
+  meta: { color: colors.textMuted, fontSize: 14 },
+  side: { alignItems: 'flex-end', gap: 6 },
+  time: { color: colors.textMuted, fontSize: 13 },
+  badge: { minWidth: 22, height: 22, lineHeight: 22, paddingHorizontal: 6, borderRadius: 11, overflow: 'hidden', color: colors.white, fontSize: 12, fontWeight: '600', textAlign: 'center', backgroundColor: colors.primary },
 });

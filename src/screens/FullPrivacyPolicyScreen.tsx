@@ -65,7 +65,7 @@ const policySections = [
 
 export function FullPrivacyPolicyScreen() {
   return <Screen>
-    <SectionHeader eyebrow="Política de privacidade" title="Política completa" description="Última atualização: 16 de outubro de 2026." />
+    <SectionHeader title="Política completa" description="Última atualização: 16 de outubro de 2026." />
     <View style={styles.introduction}>
       <Text style={styles.text}>Esta política explica como o HomeEasy coleta, utiliza, compartilha, protege e elimina dados pessoais durante o uso do aplicativo e de seus serviços.</Text>
     </View>

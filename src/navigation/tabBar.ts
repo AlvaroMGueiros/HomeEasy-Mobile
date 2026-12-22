@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Barra de abas flutuante (liquid glass): altura e distância da borda inferior. */
-export const floatingTabBar = { height: 64, gap: 10, radius: 32 } as const;
+export const floatingTabBar = { height: 66, gap: 10, radius: 33 } as const;
 
 /** Espaço que o conteúdo de uma aba precisa no fim para não ficar escondido atrás da barra flutuante. */
 export function useTabBarClearance() {

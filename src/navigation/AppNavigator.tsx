@@ -72,6 +72,7 @@ import {
 import { resolveNotificationAction } from "../utils/notification-action";
 import { AppTabParamList, RootStackParamList } from "./types";
 
+// headerTitle vazio: a própria tela já traz o título grande, e `title` segue valendo para o botão voltar e leitores de tela.
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tabs = createBottomTabNavigator<AppTabParamList>();
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
@@ -207,38 +208,38 @@ export function AppNavigator() {
         <Stack.Screen
           name="HowItWorks"
           component={HowItWorksScreen}
-          options={{ title: "Como funciona" }}
+          options={{ title: "Como funciona", headerTitle: "" }}
         />
         <Stack.Screen
           name="BecomeProfessional"
           component={BecomeProfessionalScreen}
-          options={{ title: "Para profissionais" }}
+          options={{ title: "Para profissionais", headerTitle: "" }}
         />
         <Stack.Screen
           name="About"
           component={AboutScreen}
-          options={{ title: "Sobre" }}
+          options={{ title: "Sobre", headerTitle: "" }}
         />
         <Stack.Screen
           name="Contact"
           component={ContactScreen}
-          options={{ title: "Contato" }}
+          options={{ title: "Contato", headerTitle: "" }}
         />
         <Stack.Screen
           name="PrivacyPolicy"
           component={PrivacyPolicyScreen}
-          options={{ title: "Política de privacidade" }}
+          options={{ title: "Política de privacidade", headerTitle: "" }}
         />
         <Stack.Screen
           name="FullPrivacyPolicy"
           component={FullPrivacyPolicyScreen}
-          options={{ title: "Política de privacidade" }}
+          options={{ title: "Política de privacidade", headerTitle: "" }}
         />
-        <Stack.Screen name="CommunityRules" component={CommunityRulesScreen} options={{ title: "Regras de uso e moderação" }} />
+        <Stack.Screen name="CommunityRules" component={CommunityRulesScreen} options={{ title: "Regras de uso e moderação", headerTitle: "" }} />
         <Stack.Screen
           name="Services"
           component={ServicesScreen}
-          options={{ title: "Serviços" }}
+          options={{ title: "Serviços", headerTitle: "" }}
         />
         <Stack.Screen
           name="ServiceProfessionals"
@@ -253,12 +254,12 @@ export function AppNavigator() {
         <Stack.Screen
           name="ProfessionalReviews"
           component={ProfessionalReviewsScreen}
-          options={{ title: "Avaliações" }}
+          options={{ title: "Avaliações", headerTitle: "" }}
         />
         <Stack.Screen
           name="RegionalMap"
           component={RegionalMapScreen}
-          options={{ title: "Mapa regional" }}
+          options={{ title: "Mapa regional", headerTitle: "" }}
         />
         <Stack.Screen
           name="ServiceAddressMap"
@@ -268,7 +269,7 @@ export function AppNavigator() {
         <Stack.Screen
           name="CityProfessionals"
           component={CityProfessionalsScreen}
-          options={{ title: "Profissionais da cidade" }}
+          options={{ title: "Profissionais" }}
         />
         {user && (
           <>
@@ -300,70 +301,70 @@ export function AppNavigator() {
             <Stack.Screen
               name="EditProfile"
               component={EditProfileScreen}
-              options={{ title: "Editar perfil" }}
+              options={{ title: "Editar perfil", headerTitle: "" }}
             />
             <Stack.Screen
               name="Favorites"
               component={FavoritesScreen}
-              options={{ title: "Favoritos" }}
+              options={{ title: "Favoritos", headerTitle: "" }}
             />
             <Stack.Screen
               name="ProfessionalDashboard"
               component={ProfessionalDashboardScreen}
-              options={{ title: "Painel profissional" }}
+              options={{ title: "Painel profissional", headerTitle: "" }}
             />
             <Stack.Screen
               name="ProfessionalManager"
               component={ProfessionalManagerScreen}
-              options={{ title: "Área profissional" }}
+              options={{ title: "Área profissional", headerTitle: "" }}
             />
             <Stack.Screen
               name="Schedule"
               component={ScheduleScreen}
-              options={{ title: "Agenda" }}
+              options={{ title: "Agenda", headerTitle: "" }}
             />
             <Stack.Screen
               name="Verification"
               component={VerificationScreen}
-              options={{ title: "Verificação" }}
+              options={{ title: "Verificação", headerTitle: "" }}
             />
             <Stack.Screen
               name="Admin"
               component={AdminScreen}
-              options={{ title: "Administração" }}
+              options={{ title: "Administração", headerTitle: "" }}
             />
             <Stack.Screen
               name="Opportunities"
               component={OpportunitiesScreen}
-              options={{ title: "Trabalhos disponíveis" }}
+              options={{ title: "Trabalhos disponíveis", headerTitle: "" }}
             />
             <Stack.Screen
               name="Report"
               component={ReportScreen}
-              options={{ title: "Denúncia" }}
+              options={{ title: "Denúncia", headerTitle: "" }}
             />
             <Stack.Screen
               name="Dispute"
               component={DisputeScreen}
-              options={{ title: "Problema com o serviço" }}
+              options={{ title: "Problema com o serviço", headerTitle: "" }}
             />
-            <Stack.Screen name="MyHighlights" component={MyHighlightsScreen} options={{ title: "Minhas publicações" }} />
+            <Stack.Screen name="MyHighlights" component={MyHighlightsScreen} options={{ title: "Minhas publicações", headerTitle: "" }} />
             <Stack.Screen name="CreateHighlight" component={CreateHighlightScreen} options={{ title: "Publicar trabalho" }} />
-            <Stack.Screen name="HighlightsModeration" component={HighlightsModerationScreen} options={{ title: "Aprovar publicações" }} />
+            <Stack.Screen name="HighlightsModeration" component={HighlightsModerationScreen} options={{ title: "Aprovar publicações", headerTitle: "" }} />
             <Stack.Screen
               name="NotificationPreferences"
               component={NotificationPreferencesScreen}
-              options={{ title: "Preferências de notificações" }}
+              options={{ title: "Preferências de notificações", headerTitle: "" }}
             />
             <Stack.Screen
               name="Notifications"
               component={NotificationsScreen}
-              options={{ title: "Notificações" }}
+              options={{ title: "Notificações", headerTitle: "" }}
             />
             <Stack.Screen
               name="DeleteAccount"
               component={DeleteAccountScreen}
-              options={{ title: "Excluir conta" }}
+              options={{ title: "Excluir conta", headerTitle: "" }}
             />
           </>
         )}

@@ -1,11 +1,11 @@
 import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { Pressable } from '../components/ui/Pressable';
 
 import { AppText as Text } from '../components/ui/AppText';
 import { apiRequest } from '../api/api-client';
-import { AppButton } from '../components/ui/AppButton';
+import { IconButton } from '../components/ui/IconButton';
 import { Screen } from '../components/ui/Screen';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
@@ -13,7 +13,8 @@ import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import { shadows } from '../theme/shadows';
 import { Notification } from '../types/api';
-import { formatDate } from '../utils/date';
+import { formatMoment } from '../utils/date';
+import { formatCount } from '../utils/number';
 import { resolveNotificationAction } from '../utils/notification-action';
 
 export function NotificationsScreen() {
@@ -76,40 +77,42 @@ export function NotificationsScreen() {
     }
   }
 
+  const unreadCount = items.filter(notification => !notification.readAt).length;
   return (
     <Screen>
-      <SectionHeader
-        title="Notificações"
-      />
-      <AppButton label="Configurar avisos" variant="secondary" onPress={() => navigation.navigate('NotificationPreferences')} />
-      {items.some(notification => !notification.readAt) && <AppButton label="Marcar todas como lidas" variant="secondary" loading={markingAll} disabled={loading} onPress={() => void markAllRead()} />}
+      <SectionHeader title="Notificações" action={<IconButton icon="settings" label="Configurar avisos" onPress={() => navigation.navigate('NotificationPreferences')} />} />
+      {unreadCount > 0 && <View style={styles.toolbar}><Text style={styles.body}>{formatCount(unreadCount, 'nova', 'novas')}</Text><Pressable feedback="opacity" hitSlop={10} disabled={loading || markingAll} onPress={() => void markAllRead()}><Text style={styles.link}>{markingAll ? 'Marcando…' : 'Marcar todas como lidas'}</Text></Pressable></View>}
       {loading && <StateView loading message="Carregando notificações..." />}
-      {Boolean(error) && <StateView message={error} />}
+      {Boolean(error) && <StateView icon="alert-circle" title="Notificações indisponíveis" message={error} />}
       {!loading && !error && !items.length && (
-        <StateView icon="bell" title="Você está em dia" message="Nenhuma notificação nova." />
+        <StateView art="correio" title="Nenhuma notificação" message="Propostas, mensagens e mudanças de horário aparecem aqui." />
       )}
-      {items.map(item => (
+      {items.length > 0 && <View style={styles.list}>{items.map((item, index) => (
         <Pressable
           key={item.id}
           onPress={() => open(item)}
-          style={[styles.card, !item.readAt && styles.unread]}
+          feedback="opacity"
+          accessibilityLabel={`${item.readAt ? '' : 'Nova. '}${item.title}. ${item.body}`}
+          style={[styles.row, index > 0 && styles.separated]}
         >
-          <Text style={styles.title}>{item.title}</Text>
+          <View style={styles.titleRow}>{!item.readAt && <View style={styles.dot} />}<Text style={[styles.title, Boolean(item.readAt) && styles.readTitle]}>{item.title}</Text><Text style={styles.date}>{formatMoment(item.createdAt)}</Text></View>
           <Text style={styles.body}>{item.body}</Text>
-          <Text style={styles.date}>
-            {formatDate(item.createdAt)}
-            {!item.readAt ? ', nova' : ''}
-          </Text>
         </Pressable>
-      ))}
+      ))}</View>}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 6, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
-  unread: { borderColor: colors.accent, borderLeftWidth: 5 },
-  title: { color: colors.text, fontWeight: '800' },
-  body: { color: colors.textMuted, lineHeight: 20 },
-  date: { color: colors.primary, fontSize: 11, fontWeight: '700' }
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  link: { color: colors.primary, fontSize: 14, fontWeight: '500' },
+  list: { paddingHorizontal: 18, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  row: { gap: 4, paddingVertical: 14 },
+  separated: { borderTopWidth: 1, borderTopColor: colors.line },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  title: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: '600' },
+  readTitle: { fontWeight: '400' },
+  body: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
+  date: { color: colors.textMuted, fontSize: 13 }
 });

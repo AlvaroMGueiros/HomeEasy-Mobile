@@ -16,7 +16,9 @@ import { useAuth } from '../auth/AuthContext';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { ProfessionalReputation } from '../components/professional/ProfessionalReputation';
 import { Screen } from '../components/ui/Screen';
+import { SearchField } from '../components/ui/SearchField';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { ServiceIcon } from '../components/ui/ServiceIcon';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
@@ -81,10 +83,10 @@ export function ServiceProfessionalsScreen() {
   function clearFilters() { setAvailableDate(''); setAvailableTime(''); setAvailabilityQuery(''); setSearchTerm(''); setSelectedCity(''); setMinimumPrice(''); setMaximumPrice(''); setMinimumRating(0); }
 
   return <Screen>
-    <SectionHeader eyebrow="Profissionais disponíveis" title={params.serviceName} />
+    <View style={styles.heading}><ServiceIcon serviceName={params.serviceName} size={64} /><View style={styles.grow}><SectionHeader title={params.serviceName} /></View></View>
     <AppButton label={user ? 'Pedir orçamentos nesta região' : 'Entrar para solicitar'} onPress={() => user ? navigation.navigate('RequestForm', { serviceId: params.serviceId, serviceName: params.serviceName }) : navigation.navigate('Login')} />
-    <View style={styles.searchBox}><AppIcon name="search" size={20} color={colors.primary} /><TextInput value={searchTerm} onChangeText={setSearchTerm} placeholder="Buscar por nome ou cidade" placeholderTextColor={colors.textMuted} style={styles.searchInput} accessibilityLabel="Buscar profissional" /></View>
-    <Pressable style={styles.filterButton} onPress={() => setIsFilterOpen(currentValue => !currentValue)}><AppIcon name="sliders" size={18} color={colors.primary} /><Text style={styles.filterButtonText}>{isFilterOpen ? 'Ocultar filtros' : 'Mais filtros'}</Text></Pressable>
+    <SearchField value={searchTerm} onChangeText={setSearchTerm} placeholder="Buscar por nome ou cidade" />
+    <Pressable style={styles.filterButton} onPress={() => setIsFilterOpen(currentValue => !currentValue)}><AppIcon name="sliders" size={18} color={colors.primary} /><Text style={styles.filterButtonText}>{isFilterOpen ? 'Fechar filtros' : 'Filtrar'}</Text></Pressable>
     {Boolean(availabilityQuery) && <Text style={styles.resultCount}>Agenda livre para até 1 hora no período escolhido (horário de Brasília)</Text>}
     {isFilterOpen && <View style={styles.filterPanel}>
       <DatePickerField clearable label="Dia do atendimento" value={availableDate} onChange={setAvailableDate} minimumDate={new Date()} />
@@ -97,9 +99,9 @@ export function ServiceProfessionalsScreen() {
     </View>}
     {hasInvalidPriceRange && <Text style={styles.filterError}>O preço mínimo deve ser menor ou igual ao máximo.</Text>}
     {loading && <StateView loading message="Buscando profissionais..." />}
-    {Boolean(error) && <StateView message={error} />}
+    {Boolean(error) && <StateView icon="alert-circle" title="Profissionais indisponíveis" message={error} />}
     {!loading && !error && !hasInvalidPriceRange && <Text style={styles.resultCount}>{filteredProfessionals.length} {filteredProfessionals.length === 1 ? 'profissional encontrado' : 'profissionais encontrados'}</Text>}
-    {!loading && !error && !hasInvalidPriceRange && !filteredProfessionals.length && <View style={styles.empty}><AppIcon name="users" size={30} color={colors.textMuted} /><Text style={styles.emptyTitle}>Nenhum profissional disponível</Text><Text style={styles.emptyText}>Use "Pedir orçamentos nesta região" para que os profissionais que atendem aqui recebam o seu pedido.</Text></View>}
+    {!loading && !error && !hasInvalidPriceRange && !filteredProfessionals.length && <StateView art="lupa" title="Nenhum profissional disponível" message="Peça orçamentos nesta região e quem atende aqui recebe o seu pedido." />}
     {filteredProfessionals.map(professional => {
       const service = professional.services.find(currentService => currentService.id === params.serviceId);
       return <Pressable key={professional.id} style={styles.card} onPress={() => navigation.navigate('Professional', { professionalId: professional.id })}>
@@ -112,9 +114,9 @@ export function ServiceProfessionalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  searchBox: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card },
-  searchInput: { flex: 1, color: colors.text, fontSize: 16 }, resultCount: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
-  filterButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, filterButtonText: { color: colors.primary, fontWeight: '800' },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  resultCount: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
+  filterButton: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, filterButtonText: { color: colors.text, fontWeight: '500' },
   filterPanel: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card }, filterLabel: { color: colors.text, fontWeight: '800' }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }, selectedChip: { backgroundColor: colors.primary, borderColor: colors.primary }, chipText: { color: colors.textMuted, fontWeight: '700' }, selectedChipText: { color: colors.white },
   priceFields: { flexDirection: 'row', gap: 10 }, priceInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderRadius: 14, color: colors.text, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }, clearText: { color: colors.primary, fontWeight: '800' },

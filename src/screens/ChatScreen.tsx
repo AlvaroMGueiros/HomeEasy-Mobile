@@ -26,8 +26,8 @@ function resolveMessageContent(message: ChatMessage) {
 }
 
 function resolvePresenceLabel(isTyping: boolean, isOnline: boolean) {
-  if (isTyping) return 'digitando...';
-  return isOnline ? 'online' : 'offline';
+  if (isTyping) return 'Digitando…';
+  return isOnline ? 'Online' : 'Offline';
 }
 
 export function ChatScreen() {
@@ -115,7 +115,7 @@ export function ChatScreen() {
 
   const presenceLabel = canSend
     ? resolvePresenceLabel(presence.isTyping, presence.isOnline)
-    : 'somente consulta';
+    : 'Somente consulta';
   let closedNotice = 'Serviço encerrado. A conversa está disponível somente para consulta.';
   if (params.isWritable) closedNotice = 'Conferindo se o envio de mensagens está disponível...';
   if (blockStatus && !blockStatus.canMessage) closedNotice = 'Novas mensagens estão indisponíveis nesta conversa. O histórico e o atendimento são mantidos.';
@@ -124,7 +124,7 @@ export function ChatScreen() {
   return <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={headerHeight}>
     <Screen scroll={false} header={<View style={styles.header}>
       <UserAvatar name={params.otherUserName} mediaId={otherUser?.profilePhotoMediaId} size={44} />
-      <View><Text style={styles.serviceName}>{params.serviceName}</Text><Text style={styles.name}>{params.otherUserName}</Text><Text style={styles.presence}>{presenceLabel}</Text></View>
+      <View><Text style={styles.serviceName}>{params.serviceName}</Text><Text style={styles.name}>{params.otherUserName}</Text><Text style={[styles.presence, canSend && (presence.isOnline || presence.isTyping) && styles.presenceActive]}>{presenceLabel}</Text></View>
     </View>}>
       {Boolean(error) && <StateView message={error} />}
       <UserSafetyActions key={params.otherUserId} targetUserId={params.otherUserId} conversationId={params.conversationId} onStatusChange={setBlockStatus} />
@@ -149,5 +149,5 @@ export function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border }, serviceName: { color: colors.primary, fontSize: 12, fontWeight: '900' }, name: { color: colors.text, fontWeight: '900' }, presence: { color: colors.success, fontSize: 12 }, messageListContent: { flexGrow: 1, justifyContent: 'flex-end', gap: 8, paddingBottom: 4 }, bubble: { maxWidth: '82%', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 }, imageBubble: { padding: 5 }, ownBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary }, otherBubble: { alignSelf: 'flex-start', backgroundColor: colors.surface, boxShadow: shadows.card }, messageText: { flexShrink: 1, color: colors.text, lineHeight: 20 }, ownText: { color: colors.white }, time: { flexShrink: 0, paddingBottom: 1, color: colors.textMuted, fontSize: 10, textAlign: 'right' }, ownTime: { color: colors.border }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }, attachment: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, attachmentText: { color: colors.primary, fontSize: 24, fontWeight: '900' }, input: { flex: 1, minHeight: 48, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 18, color: colors.text, backgroundColor: colors.surface, boxShadow: shadows.card }, send: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.primary }, sendText: { color: colors.white, fontWeight: '900' }, closedNotice: { padding: 14, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, closedNoticeText: { color: colors.textMuted, textAlign: 'center', lineHeight: 19 }
+  screen: { flex: 1 }, header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border }, serviceName: { color: colors.primary, fontSize: 12, fontWeight: '900' }, name: { color: colors.text, fontWeight: '900' }, presence: { color: colors.textMuted, fontSize: 12 }, presenceActive: { color: colors.success }, messageListContent: { flexGrow: 1, justifyContent: 'flex-end', gap: 8, paddingBottom: 4 }, bubble: { maxWidth: '82%', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 }, imageBubble: { padding: 5 }, ownBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary }, otherBubble: { alignSelf: 'flex-start', backgroundColor: colors.surface, boxShadow: shadows.card }, messageText: { flexShrink: 1, color: colors.text, lineHeight: 20 }, ownText: { color: colors.white }, time: { flexShrink: 0, paddingBottom: 1, color: colors.textMuted, fontSize: 10, textAlign: 'right' }, ownTime: { color: colors.border }, composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background }, attachment: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card }, attachmentText: { color: colors.primary, fontSize: 24, fontWeight: '900' }, input: { flex: 1, minHeight: 48, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 18, color: colors.text, backgroundColor: colors.surface, boxShadow: shadows.card }, send: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.primary }, sendText: { color: colors.white, fontWeight: '900' }, closedNotice: { padding: 14, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card }, closedNoticeText: { color: colors.textMuted, textAlign: 'center', lineHeight: 19 }
 });

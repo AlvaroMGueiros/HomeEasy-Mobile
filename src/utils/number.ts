@@ -11,3 +11,7 @@ export function parseOptionalNumber(value: string) {
   const parsedValue = Number(normalizedValue);
   return Number.isFinite(parsedValue) ? parsedValue : undefined;
 }
+
+export function formatCount(count: number, singular: string, plural: string) {
+  return `${count.toLocaleString('pt-BR')} ${count === 1 ? singular : plural}`;
+}

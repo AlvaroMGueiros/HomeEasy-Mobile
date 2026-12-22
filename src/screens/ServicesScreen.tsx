@@ -5,16 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { Pressable } from '../components/ui/Pressable';
 
 import { AppText as Text } from '../components/ui/AppText';
-import { AppTextInput as TextInput } from '../components/ui/AppTextInput';
 import { apiRequest } from '../api/api-client';
+import { ChoiceChips } from '../components/ui/ChoiceChips';
+import { ServiceIcon } from '../components/ui/ServiceIcon';
 import { Screen } from '../components/ui/Screen';
+import { SearchField } from '../components/ui/SearchField';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { StateView } from '../components/ui/StateView';
 import { RootStackParamList } from '../navigation/types';
 import { colors } from '../theme/colors';
 import { shadows } from '../theme/shadows';
 import { Service } from '../types/api';
-import { resolveServiceIcon } from '../utils/service-icon';
 import { matchesServiceSearch } from '../utils/service-search';
 
 const allCategories = 'Todos';
@@ -24,7 +25,6 @@ export function ServicesScreen() {
   const [services, setServices] = useState<Service[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(allCategories);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -44,29 +44,27 @@ export function ServicesScreen() {
   function clearFilters() { setSearchTerm(''); setSelectedCategory(allCategories); }
 
   return <Screen>
-    <SectionHeader eyebrow="Serviços para sua casa" title="O que você precisa resolver?" />
-    <View style={styles.searchBox}><AppIcon name="search" size={20} color={colors.primary} /><TextInput value={searchTerm} onChangeText={setSearchTerm} placeholder="Ex.: vazamento, roupa, pintura" placeholderTextColor={colors.textMuted} style={styles.searchInput} returnKeyType="search" accessibilityLabel="Buscar serviço ou problema" /></View>
-    <Pressable style={styles.filterButton} onPress={() => setIsFilterOpen(currentValue => !currentValue)} accessibilityRole="button"><AppIcon name="sliders" size={18} color={colors.primary} /><Text style={styles.filterButtonText}>{isFilterOpen ? 'Ocultar filtros' : 'Mais filtros'}</Text></Pressable>
-    {isFilterOpen && <View style={styles.filterPanel}><Text style={styles.filterLabel}>Categoria</Text><View style={styles.chips}>{categories.map(category => <Pressable key={category} onPress={() => setSelectedCategory(category)} style={[styles.chip, selectedCategory === category && styles.selectedChip]}><Text style={[styles.chipText, selectedCategory === category && styles.selectedChipText]}>{category}</Text></Pressable>)}</View><Pressable onPress={clearFilters}><Text style={styles.clearText}>Limpar busca e filtros</Text></Pressable></View>}
-    {loading && <StateView loading message="Carregando catálogo..." />}
-    {Boolean(error) && <StateView message={error} />}
+    <SectionHeader title="O que você precisa resolver?" />
+    <SearchField value={searchTerm} onChangeText={setSearchTerm} placeholder="Ex.: vazamento, roupa, pintura" />
+    {!loading && !error && <ChoiceChips options={categories.map(category => ({ value: category, label: category }))} value={selectedCategory} onChange={setSelectedCategory} scrollable compact />}
+    {loading && <StateView loading message="Carregando serviços" />}
+    {Boolean(error) && <StateView icon="alert-circle" title="Serviços indisponíveis" message={error} />}
     {!loading && !error && <Text style={styles.resultCount}>{filteredServices.length} {filteredServices.length === 1 ? 'serviço encontrado' : 'serviços encontrados'}</Text>}
-    {!loading && !error && !filteredServices.length && <View style={styles.empty}><AppIcon name="search" size={28} color={colors.textMuted} /><Text style={styles.emptyTitle}>Nenhum serviço encontrado</Text><Text style={styles.emptyText}>Tente outro termo ou limpe os filtros.</Text><Pressable onPress={clearFilters}><Text style={styles.clearText}>Limpar filtros</Text></Pressable></View>}
-    {filteredServices.map(service => <Pressable key={service.id} style={styles.card} onPress={() => navigation.navigate('ServiceProfessionals', { serviceId: service.id, serviceName: service.name })}><View style={styles.icon}><AppIcon weight="duotone" name={resolveServiceIcon(service.name)} size={23} color={colors.primary} /></View><View style={styles.grow}><Text style={styles.name}>{service.name}</Text><Text style={styles.description}>{service.category}</Text></View><AppIcon name="arrow-right" size={20} color={colors.primary} /></Pressable>)}
+    {!loading && !error && !filteredServices.length && <StateView art="lupa" title="Nenhum serviço encontrado" message="Tente outra palavra ou veja todos os serviços." actionLabel="Ver todos" onAction={clearFilters} />}
+    {filteredServices.length > 0 && <View style={styles.list}>{filteredServices.map((service, index) => <Pressable key={service.id} feedback="opacity" style={[styles.row, index > 0 && styles.separated]} onPress={() => navigation.navigate('ServiceProfessionals', { serviceId: service.id, serviceName: service.name })}>
+      <ServiceIcon serviceName={service.name} size={52} />
+      <View style={styles.grow}><Text style={styles.name}>{service.name}</Text><Text style={styles.category}>{service.category}</Text></View>
+      <AppIcon name="chevron-right" size={16} color={colors.textMuted} />
+    </Pressable>)}</View>}
   </Screen>;
 }
 
 const styles = StyleSheet.create({
-  searchBox: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.surface, boxShadow: shadows.card },
-  searchInput: { flex: 1, color: colors.text, fontSize: 16 },
-  filterButton: { minHeight: 48, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.surface, boxShadow: shadows.card },
-  filterButtonText: { color: colors.primary, fontWeight: '800' },
-  filterPanel: { gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
-  filterLabel: { color: colors.text, fontWeight: '800' }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
-  selectedChip: { backgroundColor: colors.primary, borderColor: colors.primary }, chipText: { color: colors.textMuted, fontWeight: '700' }, selectedChipText: { color: colors.white },
-  clearText: { color: colors.primary, fontWeight: '800' }, resultCount: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
-  empty: { alignItems: 'center', gap: 8, padding: 24, borderRadius: 18, backgroundColor: colors.surface }, emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' }, emptyText: { color: colors.textMuted, textAlign: 'center' },
-  card: { minHeight: 82, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
-  icon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }, grow: { flex: 1, gap: 3 }, name: { color: colors.text, fontSize: 16, fontWeight: '800' }, description: { color: colors.textMuted, fontSize: 13 }
+  resultCount: { color: colors.textMuted, fontSize: 14 },
+  list: { paddingHorizontal: 16, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  separated: { borderTopWidth: 1, borderTopColor: colors.line },
+  grow: { flex: 1, gap: 2 },
+  name: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: '500' },
+  category: { color: colors.textMuted, fontSize: 14 },
 });

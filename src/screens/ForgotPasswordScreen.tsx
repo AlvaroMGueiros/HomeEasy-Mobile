@@ -39,10 +39,9 @@ export function ForgotPasswordScreen() {
   }
 
   return <AuthLayout title="Recuperar senha">
-    <Text style={styles.title}>Redefinir senha</Text>
     <FormField {...formCopy.email} required value={email} onChangeText={setEmail} />
     {Boolean(message) && <Text accessibilityRole="alert" style={isError ? styles.error : styles.success}>{message}</Text>}
-    <AppButton label="Receber link para criar outra senha" onPress={submit} loading={loading} disabled={!isValidEmailAddress(email)} />
+    <AppButton label="Receber link por e-mail" onPress={submit} loading={loading} disabled={!isValidEmailAddress(email)} />
     <AppButton label="Voltar para entrar" variant="secondary" onPress={() => navigation.navigate('Login')} />
   </AuthLayout>;
 }

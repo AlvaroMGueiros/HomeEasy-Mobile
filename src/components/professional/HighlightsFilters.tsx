@@ -28,9 +28,8 @@ export function HighlightsFilters({ location, services, serviceId, onApply }: { 
   }
   return <View style={styles.panel}><View style={styles.controls}>
     <Pressable accessibilityRole="button" accessibilityLabel="Filtrar destaques por cidade e serviço" accessibilityState={{ expanded }} onPress={() => setExpanded(current => !current)} style={styles.trigger}>
-      <AppIcon name="map-pin" size={19} color={colors.primary} /><AppText style={styles.region}>{location ? `${location.city}, ${location.state}` : 'Escolha sua cidade'}</AppText><AppIcon name="chevron-down" size={17} color={colors.primary} />
+      <AppIcon name="map-pin" size={19} color={colors.primary} /><AppText style={styles.region}>{location ? `${location.city}, ${location.state}` : 'Escolha sua cidade'}</AppText><AppIcon name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
     </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Filtrar publicações por serviço" accessibilityState={{ expanded }} onPress={() => setExpanded(current => !current)} style={styles.filterToggle}><AppIcon name="sliders" size={22} color={colors.primary} /></Pressable>
     </View>
     {expanded && <View style={styles.fields}>
       <FormField label="Cidade" required value={city} onChangeText={setCity} placeholder="Ex.: Recife" maxLength={100} />
@@ -41,4 +40,4 @@ export function HighlightsFilters({ location, services, serviceId, onApply }: { 
   </View>;
 }
 
-const styles = StyleSheet.create({ panel: { gap: 12 }, controls: { flexDirection: 'row', gap: 8 }, trigger: { flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, minHeight: 52, backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border }, filterToggle: { width: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border }, region: { flex: 1, fontWeight: '600', color: colors.primary, fontSize: 14 }, fields: { gap: 14, padding: 16, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border } });
+const styles = StyleSheet.create({ panel: { gap: 12 }, controls: { flexDirection: 'row', gap: 8 }, trigger: { flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center', paddingHorizontal: 14, minHeight: 50, backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.fieldBorder }, region: { flex: 1, fontWeight: '500', color: colors.text, fontSize: 15 }, fields: { gap: 14, padding: 16, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border } });

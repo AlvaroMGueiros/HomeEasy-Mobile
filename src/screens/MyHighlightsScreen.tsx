@@ -45,7 +45,7 @@ export function MyHighlightsScreen() {
     <AppButton label="Publicar trabalho" onPress={() => navigation.navigate('CreateHighlight')} disabled={loading || Boolean(removingId)} />
     {loading && <StateView loading message="Carregando publicações..." />}
     {error && <StateView message={error} onAction={() => setRefreshVersion(current => current + 1)} />}
-    {!loading && !error && !publications.length && <StateView icon="star" title="Mostre seu trabalho" message="Escolha fotos do portfólio e envie sua primeira publicação para análise." />}
+    {!loading && !error && !publications.length && <StateView art="quadro" title="Mostre seu trabalho" message="Escolha fotos do portfólio e envie sua primeira publicação para análise." />}
     {!loading && !error && professional && publications.map(publication => <View key={publication.id} style={styles.publication}>
       <View style={styles.status}><AppText style={styles.statusText}>{resolveHighlightStatus(publication.status)}</AppText></View>
       <HighlightCard highlight={{ ...publication, professional }} showActions={false} />

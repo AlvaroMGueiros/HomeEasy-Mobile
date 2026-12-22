@@ -1,7 +1,7 @@
 import { AppIcon } from '../components/ui/AppIcon';
 import { NavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText as Text } from '../components/ui/AppText';
 import { apiRequest } from '../api/api-client';
@@ -27,6 +27,10 @@ export function ProfileScreen() {
       .catch(() => setProfile(null));
   }, []));
 
+  function confirmLogout() {
+    Alert.alert('Sair da conta?', 'Você vai precisar entrar de novo para ver seus pedidos e mensagens.', [{ text: 'Cancelar', style: 'cancel' }, { text: 'Sair', style: 'destructive', onPress: () => void logout() }]);
+  }
+
   const profileName = profile?.name || user?.name || 'HomeEasy';
   const profileEmail = profile?.email || user?.email;
   const locationLabel = [profile?.city, profile?.state].filter(Boolean).join(', ');
@@ -39,7 +43,7 @@ export function ProfileScreen() {
         <View style={styles.profileInfo}>
           <Text style={styles.name}>{profileName}</Text>
           {Boolean(profileEmail) && <Text style={styles.email}>{profileEmail}</Text>}
-          <View style={styles.roleBadge}><Text style={styles.role}>{user?.role === 'admin' ? 'Administrador' : 'Conta HomeEasy'}</Text></View>
+          {user?.role === 'admin' && <View style={styles.roleBadge}><Text style={styles.role}>Administração</Text></View>}
         </View>
       </View>
       <View style={styles.profileMeta}>
@@ -51,14 +55,10 @@ export function ProfileScreen() {
       </Pressable>
     </View>
 
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Minha atividade</Text>
-      <View style={styles.menuCard}><MenuRow icon="heart" title="Favoritos" onPress={() => navigation.navigate('Favorites')} /></View>
-    </View>
-
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Precisa de orientação?</Text>
-      <View style={styles.menuCard}><MenuRow icon="help-circle" title="Como usar o aplicativo" onPress={() => navigation.navigate('HowItWorks')} /></View>
+    <View style={styles.menuCard}>
+      <MenuRow icon="heart" title="Favoritos" onPress={() => navigation.navigate('Favorites')} />
+      <View style={styles.divider} />
+      <MenuRow icon="bell" title="Avisos no celular" onPress={() => navigation.navigate('NotificationPreferences')} />
     </View>
 
     <View style={styles.section}>
@@ -84,18 +84,20 @@ export function ProfileScreen() {
     </View>}
 
     <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Conta e privacidade</Text>
+      <Text style={styles.sectionTitle}>Ajuda e privacidade</Text>
       <View style={styles.menuCard}>
-        <MenuRow icon="shield" title="Regras de uso e moderação" onPress={() => navigation.navigate('CommunityRules')} />
+        <MenuRow icon="help-circle" title="Como usar o aplicativo" onPress={() => navigation.navigate('HowItWorks')} />
         <View style={styles.divider} />
-        <MenuRow icon="bell" title="Preferências de notificações" onPress={() => navigation.navigate('NotificationPreferences')} />
+        <MenuRow icon="file-text" title="Regras de uso e moderação" onPress={() => navigation.navigate('CommunityRules')} />
         <View style={styles.divider} />
         <MenuRow icon="lock" title="Política de privacidade" onPress={() => navigation.navigate('PrivacyPolicy')} />
-        <View style={styles.divider} />
-        <MenuRow icon="log-out" title="Sair da conta" onPress={logout} />
+      </View>
+    </View>
+
+    <View style={styles.menuCard}>
+        <MenuRow icon="log-out" title="Sair da conta" onPress={confirmLogout} />
         <View style={styles.divider} />
         <MenuRow icon="trash-2" title="Excluir minha conta" destructive onPress={() => navigation.navigate('DeleteAccount')} />
-      </View>
     </View>
   </Screen>;
 }
@@ -105,17 +107,17 @@ const styles = StyleSheet.create({
   identity: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   profileInfo: { flex: 1, gap: 5 },
   name: { color: colors.text, fontSize: 20, lineHeight: 26, fontWeight: '800' },
-  email: { color: colors.textMuted, fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  email: { color: colors.textMuted, fontSize: 14, lineHeight: 20, flexShrink: 1 },
   roleBadge: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8, backgroundColor: colors.primarySoft },
   role: { color: colors.primary, fontSize: 11, fontWeight: '800' },
   profileMeta: { gap: 8 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  meta: { flex: 1, color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  meta: { flex: 1, color: colors.textMuted, fontSize: 14, lineHeight: 20 },
   editButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.primarySoft },
   editLabel: { flex: 1, color: colors.primary, fontSize: 14, fontWeight: '800' },
   pressed: { opacity: 0.75 },
   section: { gap: 10 },
   sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '800' },
   menuCard: { overflow: 'hidden', borderRadius: 18, backgroundColor: colors.surface, boxShadow: shadows.card },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 66, backgroundColor: colors.border }
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 56, backgroundColor: colors.border }
 });

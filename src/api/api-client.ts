@@ -8,6 +8,19 @@ const refreshTokenKey = 'homeEasyRefreshToken';
 let refreshRequest: Promise<boolean> | null = null;
 let sessionGeneration = 0;
 let sessionWrites: Promise<void> = Promise.resolve();
+let sessionExpiredListener: (() => void) | null = null;
+
+/** Avisa quando o servidor recusa a renovação da sessão, para o app voltar à entrada em vez de ficar preso numa tela vazia. */
+export function onSessionExpired(listener: () => void) {
+  sessionExpiredListener = listener;
+  return () => { if (sessionExpiredListener === listener) sessionExpiredListener = null; };
+}
+
+async function expireSession(generation: number) {
+  if (generation !== sessionGeneration) return;
+  try { await clearSession(); }
+  finally { sessionExpiredListener?.(); }
+}
 
 function queueSessionWrite(write: () => Promise<void>) {
   const pendingWrite = sessionWrites.then(write);
@@ -136,6 +149,7 @@ async function performRefresh() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken })
     });
+    if (response.status === 401) { await expireSession(generation); return false; }
     if (!response.ok) return false;
     const session = (await response.json()) as AuthResponse;
     let stored = false;

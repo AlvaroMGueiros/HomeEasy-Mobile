@@ -42,6 +42,22 @@ export function RegionalMapScreen() {
     } finally { setLoading(false); }
   }
 
+  async function loadNearby(region: RegionalMapRegion, radius: number) {
+    const query = new URLSearchParams({ latitude: String(region.latitude), longitude: String(region.longitude), radiusKm: String(radius), limit: '50' });
+    const response = await apiRequest<ProfessionalsResponse>(`/professionals?${query.toString()}`);
+    setMarkers(await buildProfessionalRegionMarkers(response.professionals));
+    setError('');
+  }
+
+  async function changeRadius(radius: number) {
+    setRadiusKm(radius);
+    try {
+      await loadNearby(mapRegion, radius);
+    } catch {
+      setError('Não foi possível buscar nessa distância. Tente novamente.');
+    }
+  }
+
   async function centerOnUser() {
     try {
       const servicesEnabled = await Location.hasServicesEnabledAsync();
@@ -55,11 +71,9 @@ export function RegionalMapScreen() {
         return;
       }
       const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      setMapRegion({ latitude: location.coords.latitude, longitude: location.coords.longitude, latitudeDelta: 1.2, longitudeDelta: 1.2 });
-      const query = new URLSearchParams({ latitude: String(location.coords.latitude), longitude: String(location.coords.longitude), radiusKm: String(radiusKm), limit: '50' });
-      const response = await apiRequest<ProfessionalsResponse>(`/professionals?${query.toString()}`);
-      setMarkers(await buildProfessionalRegionMarkers(response.professionals));
-      setError('');
+      const region: RegionalMapRegion = { latitude: location.coords.latitude, longitude: location.coords.longitude, latitudeDelta: 1.2, longitudeDelta: 1.2, isUserLocation: true };
+      setMapRegion(region);
+      await loadNearby(region, radiusKm);
     } catch {
       Alert.alert('Localização indisponível', 'Não foi possível encontrar sua localização. Confira se a localização do aparelho está ligada e tente novamente.');
     }
@@ -68,10 +82,10 @@ export function RegionalMapScreen() {
   const mapHtml = useMemo(() => buildRegionalMapHtml(mapRegion, markers.map(marker => ({ key: marker.key, city: marker.city, state: marker.state, latitude: marker.latitude, longitude: marker.longitude, professionalCount: marker.professionals.length }))), [mapRegion, markers]);
 
   return <Screen>
-    <SectionHeader eyebrow="Profissionais perto de você" title="Explore por região" />
-    <Text style={styles.city}>Até que distância você quer buscar?</Text>
-    <ChoiceChips value={radiusKm} onChange={setRadiusKm} options={[{ value: 10, label: '10 km' }, { value: 25, label: '25 km' }, { value: 50, label: '50 km' }, { value: 100, label: '100 km' }]} />
+    <SectionHeader title="Explore por região" />
     <Pressable style={styles.locationButton} onPress={centerOnUser}><AppIcon name="navigation" size={18} color={colors.primary} /><Text style={styles.locationLabel}>Usar minha localização</Text></Pressable>
+    {mapRegion.isUserLocation && <><Text style={styles.city}>Até que distância você quer buscar?</Text>
+      <ChoiceChips value={radiusKm} onChange={value => void changeRadius(value)} options={[{ value: 10, label: '10 km' }, { value: 25, label: '25 km' }, { value: 50, label: '50 km' }, { value: 100, label: '100 km' }]} /></>}
     {loading && <StateView loading message="Preparando mapa..." />}{Boolean(error) && <StateView message={error} />}
     <ChoiceChips value={viewMode} onChange={setViewMode} options={[{ value: 'map', label: 'Mapa' }, { value: 'list', label: 'Lista de cidades' }]} />
     {!loading && !error && !markers.length && <StateView icon="map" title="Nenhum profissional encontrado" message="Tente aumentar a distância da busca." />}

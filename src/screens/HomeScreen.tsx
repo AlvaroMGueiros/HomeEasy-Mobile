@@ -15,6 +15,8 @@ import { HighlightsPreview } from '../components/professional/HighlightsPreview'
 import { resolveHighlightLocation } from '../utils/highlights';
 import { ProfessionalDiscoveryCard } from '../components/professional/ProfessionalDiscoveryCard';
 import { AppButton } from '../components/ui/AppButton';
+import { ServiceIcon } from '../components/ui/ServiceIcon';
+import { StateView } from '../components/ui/StateView';
 import { AppTextInput } from '../components/ui/AppTextInput';
 import { GlassSurface } from '../components/ui/GlassSurface';
 import { useGlassSwell } from '../components/ui/liquidMotion';
@@ -27,7 +29,7 @@ import { buildProfessionalRegionMarkers } from '../utils/professional-map';
 import { buildRegionalMapHtml, RegionalMapRegion } from '../utils/regional-map-html';
 import { resolveLocationLabel } from '../utils/location-label';
 import { requestLocationAccess } from '../utils/location-permission';
-import { resolveServiceIcon } from '../utils/service-icon';
+import { formatCount } from '../utils/number';
 
 const brazilRegion: RegionalMapRegion = { latitude: -14.235, longitude: -51.9253, latitudeDelta: 28, longitudeDelta: 28 };
 type SheetPosition = 'expanded' | 'default' | 'map';
@@ -53,7 +55,8 @@ export function HomeScreen() {
   const bellSwell = useGlassSwell();
   const insets = useSafeAreaInsets();
   const tabBarClearance = useTabBarClearance();
-  const [locationLabel, setLocationLabel] = useState('Localização atual');
+  const [locationLabel, setLocationLabel] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
   const highlightLocation = resolveHighlightLocation(locationLabel, profile);
   const [isExpanded, setIsExpanded] = useState(false);
   const mapHeight = Math.min(Math.max(height * 0.68, 480), 620);
@@ -64,6 +67,9 @@ export function HomeScreen() {
   const dragStartTop = useRef(defaultSheetTop);
   const sheetPositionRef = useRef<SheetPosition>('default');
   const reduceMotionRef = useRef(false);
+  const deviceRegion = useRef<Promise<RegionalMapRegion | null>>(Promise.resolve(null));
+  // Depois que a pessoa escolhe uma cidade, a posição do aparelho não troca mais o mapa sozinha.
+  const placeChosen = useRef(false);
 
   useEffect(() => {
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => { reduceMotionRef.current = value; });
@@ -73,11 +79,7 @@ export function HomeScreen() {
 
   useEffect(() => {
     const deviceRegionPromise = resolveDeviceRegion();
-    void deviceRegionPromise.then(region => {
-      if (!region) return;
-      setMapRegion(region);
-      setMapHtml(buildRegionalMapHtml(region, [], false, true));
-    });
+    deviceRegion.current = deviceRegionPromise;
     void loadHome(deviceRegionPromise);
   }, [user?.id]);
   useEffect(() => {
@@ -129,6 +131,8 @@ export function HomeScreen() {
   }
 
   async function loadHome(deviceRegionPromise: Promise<RegionalMapRegion | null>) {
+    setLoading(true);
+    setLoadFailed(false);
     try {
       const [serviceList, response, currentProfile, notifications] = await Promise.all([
         apiRequest<Service[]>('/services'),
@@ -139,27 +143,37 @@ export function HomeScreen() {
       setServices(serviceList);
       setProfile(currentProfile);
       setUnreadCount(notifications.filter(notification => !notification.readAt).length);
-      const initialRegion = await resolveInitialRegion(currentProfile, await deviceRegionPromise);
+      // O GPS pode demorar. A home abre na cidade do perfil e muda para a posição real quando ela chega.
+      const quickDeviceRegion = await settleWithin(deviceRegionPromise, 1200, null);
+      const initialRegion = await resolveInitialRegion(currentProfile, quickDeviceRegion);
       const visibleProfessionals = await loadProfessionalsForRegion(initialRegion, response.professionals);
       await updateMap(visibleProfessionals, initialRegion);
+      if (!quickDeviceRegion) void moveToDeviceRegion(deviceRegionPromise);
     } catch {
-      Alert.alert('Conteúdo indisponível', 'Não foi possível carregar todas as informações da tela inicial. Tente novamente.');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function moveToDeviceRegion(deviceRegionPromise: Promise<RegionalMapRegion | null>) {
+    const region = await deviceRegionPromise;
+    if (!region || placeChosen.current) return;
+    const nearby = await loadProfessionalsForRegion(region, []);
+    if (placeChosen.current) return;
+    await labelDeviceRegion(region);
+    await updateMap(nearby, region);
+  }
+
+  async function labelDeviceRegion(region: RegionalMapRegion) {
+    await updateLocationLabel(region.latitude, region.longitude).catch(() => setLocationLabel('Perto de você'));
   }
 
   async function resolveDeviceRegion() {
     try {
       if (await Location.hasServicesEnabledAsync() && await requestLocationAccess()) {
         const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-        const region = createNearbyRegion(location.coords.latitude, location.coords.longitude);
-        try {
-          await updateLocationLabel(location.coords.latitude, location.coords.longitude);
-        } catch {
-          setLocationLabel('Localização atual');
-        }
-        return region;
+        return { ...createNearbyRegion(location.coords.latitude, location.coords.longitude), isUserLocation: true };
       }
     } catch {
       return null;
@@ -168,10 +182,14 @@ export function HomeScreen() {
   }
 
   async function resolveInitialRegion(currentProfile: UserProfile, deviceRegion: RegionalMapRegion | null) {
-    if (deviceRegion) return deviceRegion;
+    if (deviceRegion) {
+      await labelDeviceRegion(deviceRegion);
+      return deviceRegion;
+    }
     if (currentProfile.city && currentProfile.state) {
       setLocationLabel(`${currentProfile.city}, ${currentProfile.state}`);
-      const locations = await Location.geocodeAsync(`${currentProfile.city}, ${currentProfile.state}, Brasil`);
+      // Sem o serviço de endereços do aparelho a home continua abrindo, só que com o mapa do país.
+      const locations = await settleWithin(Location.geocodeAsync(`${currentProfile.city}, ${currentProfile.state}, Brasil`), 5000, []);
       if (locations[0]) return createNearbyRegion(locations[0].latitude, locations[0].longitude);
     }
     return brazilRegion;
@@ -194,7 +212,7 @@ export function HomeScreen() {
   async function loadProfessionalsForRegion(region: RegionalMapRegion, fallbackProfessionals: Professional[]) {
     if (region === brazilRegion) return fallbackProfessionals;
     try {
-      const query = new URLSearchParams({ latitude: String(region.latitude), longitude: String(region.longitude), radiusKm: '50', limit: '8' });
+      const query = new URLSearchParams({ latitude: String(region.latitude), longitude: String(region.longitude), radiusKm: '50', limit: '50' });
       const response = await apiRequest<ProfessionalsResponse>(`/professionals?${query.toString()}`);
       return response.professionals;
     } catch {
@@ -203,6 +221,7 @@ export function HomeScreen() {
   }
 
   async function centerOnUser() {
+    placeChosen.current = true;
     setLocating(true);
     try {
       if (!await Location.hasServicesEnabledAsync()) {
@@ -216,9 +235,9 @@ export function HomeScreen() {
       }
       const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       await updateLocationLabel(location.coords.latitude, location.coords.longitude);
-      const query = new URLSearchParams({ latitude: String(location.coords.latitude), longitude: String(location.coords.longitude), radiusKm: '50', limit: '8' });
+      const query = new URLSearchParams({ latitude: String(location.coords.latitude), longitude: String(location.coords.longitude), radiusKm: '50', limit: '50' });
       const response = await apiRequest<ProfessionalsResponse>(`/professionals?${query.toString()}`);
-      await updateMap(response.professionals, createNearbyRegion(location.coords.latitude, location.coords.longitude));
+      await updateMap(response.professionals, { ...createNearbyRegion(location.coords.latitude, location.coords.longitude), isUserLocation: true });
     } catch {
       Alert.alert('Localização indisponível', 'Não foi possível atualizar os profissionais próximos. Tente novamente.');
     } finally {
@@ -228,7 +247,7 @@ export function HomeScreen() {
 
   async function updateLocationLabel(latitude: number, longitude: number) {
     const resolvedLabel = await resolveLocationLabel(latitude, longitude);
-    setLocationLabel(resolvedLabel || 'Localização atual');
+    setLocationLabel(resolvedLabel || 'Perto de você');
   }
 
   async function searchCity() {
@@ -239,6 +258,7 @@ export function HomeScreen() {
     try {
       const [place] = await Location.geocodeAsync(`${query}, Brasil`);
       if (!place) { setCityError('Não encontramos essa cidade. Confira o nome e tente de novo.'); return; }
+      placeChosen.current = true;
       const region = createNearbyRegion(place.latitude, place.longitude);
       await updateLocationLabel(place.latitude, place.longitude);
       await updateMap(await loadProfessionalsForRegion(region, []), region);
@@ -264,10 +284,13 @@ export function HomeScreen() {
     }
     navigation.navigate('CityProfessionals', {
       city: cityPart,
-      state: statePart
+      state: statePart,
+      near: mapRegion === brazilRegion ? undefined : { latitude: mapRegion.latitude, longitude: mapRegion.longitude }
     });
   }
 
+  // Sem cidade definida o botão leva ao mapa regional, então ele não promete uma lista.
+  const hasNearby = professionals.length > 0 && mapRegion !== brazilRegion;
   const firstName = (profile?.name || user?.name || 'Cliente').split(' ')[0];
   return <View style={styles.root}>
     <View style={[styles.mapContainer, { height: mapHeight }]}>
@@ -276,9 +299,9 @@ export function HomeScreen() {
       </BlurTargetView>
       <View style={[styles.mapOverlay, { top: insets.top + 12 }]} pointerEvents="box-none">
         <GlassSurface radius={22} blurTarget={mapBlurTarget} style={[styles.cityPill, searchSwell.style]}>
-          <Pressable feedback="opacity" accessibilityLabel={`Cidade: ${locationLabel}. Alterar cidade`} onPressIn={searchSwell.onPressIn} onPressOut={searchSwell.onPressOut} onPress={() => { setCityError(''); setCityPickerVisible(true); }} style={styles.cityRow}>
+          <Pressable feedback="opacity" accessibilityLabel={locationLabel ? `Cidade: ${locationLabel}. Alterar cidade` : 'Escolher cidade'} onPressIn={searchSwell.onPressIn} onPressOut={searchSwell.onPressOut} onPress={() => { setCityError(''); setCityPickerVisible(true); }} style={styles.cityRow}>
             <AppIcon name="map-pin" size={16} color={colors.primary} weight="fill" />
-            <Text style={styles.cityText} numberOfLines={1}>{locating ? 'Localizando…' : locationLabel}</Text>
+            <Text style={styles.cityText} numberOfLines={1}>{locating ? 'Localizando…' : locationLabel || 'Escolher cidade'}</Text>
             <AppIcon name="chevron-down" size={14} color={colors.textMuted} />
           </Pressable>
         </GlassSurface>
@@ -287,7 +310,7 @@ export function HomeScreen() {
         </GlassSurface>
       </View>
       <Animated.View style={[styles.exploreButtonContainer, { top: Animated.subtract(sheetTop, 64) }]}>
-        <Pressable style={styles.exploreButton} onPress={handleExploreProfessionals} accessibilityRole="button" accessibilityLabel={`Ver ${professionals.length} profissionais nesta área`}><AppIcon name="list" size={18} color={colors.white} /><Text style={styles.exploreTitle}>Ver profissionais</Text><Text style={styles.exploreCount}>{professionals.length}</Text></Pressable>
+        <Pressable style={styles.exploreButton} onPress={handleExploreProfessionals} accessibilityRole="button" accessibilityLabel={hasNearby ? `Ver ${formatCount(professionals.length, 'profissional', 'profissionais')} nesta área` : 'Abrir o mapa regional'}><AppIcon name={hasNearby ? 'list' : 'map'} size={18} color={colors.white} /><Text style={styles.exploreTitle}>{hasNearby ? `Ver ${formatCount(professionals.length, 'profissional', 'profissionais')}` : 'Ver mapa regional'}</Text></Pressable>
       </Animated.View>
     </View>
     <Animated.View style={[styles.sheet, { top: sheetTop }]}>
@@ -302,20 +325,23 @@ export function HomeScreen() {
           <AppIcon name="search" size={20} color={colors.primary} />
           <Text style={styles.searchPlaceholder} numberOfLines={1}>Buscar serviço ou profissional</Text>
         </Pressable>
+        {loadFailed ? <View style={styles.failed}><StateView icon="wifi-off" title="Não deu para carregar" message="Confira sua conexão e tente de novo." onAction={() => void loadHome(deviceRegion.current)} /></View> : <>
         <View style={styles.block}>
           <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Serviços</Text><Pressable accessibilityRole="button" hitSlop={8} onPress={() => navigation.navigate('Services')}><Text style={styles.seeAll}>Ver todos</Text></Pressable></View>
-          {loading && !services.length ? <Text style={styles.loadingText}>Carregando serviços da sua região</Text> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.tiles}>
+          {loading && !services.length ? <Text style={styles.loadingText}>Carregando serviços</Text> : <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.tiles}>
             {services.slice(0, 8).map(service => <Pressable key={service.id} accessibilityRole="button" style={styles.tile} onPress={() => navigation.navigate('ServiceProfessionals', { serviceId: service.id, serviceName: service.name })}>
-              <View style={styles.tileIcon}><AppIcon weight="duotone" name={resolveServiceIcon(service.name)} size={20} color={colors.primary} /></View>
+              <ServiceIcon serviceName={service.name} size={56} />
               <Text style={styles.tileName} numberOfLines={3}>{service.name.replace(/-/g, '‑')}</Text>
             </Pressable>)}
           </ScrollView>}
         </View>
         <View style={styles.block}>
-          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Perto de você</Text>{professionals.length > 0 && <Pressable accessibilityRole="button" hitSlop={8} onPress={handleExploreProfessionals}><Text style={styles.seeAll}>Ver no mapa</Text></Pressable>}</View>
+          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>{professionals.length && mapRegion === brazilRegion ? 'Profissionais' : 'Perto de você'}</Text>{professionals.length > 0 && <Pressable accessibilityRole="button" hitSlop={8} onPress={handleExploreProfessionals}><Text style={styles.seeAll}>Ver todos</Text></Pressable>}</View>
+          {loading && !professionals.length && <Text style={styles.loadingText}>Buscando profissionais</Text>}
           {!loading && !professionals.length && <Text style={styles.emptyNearby}>Ainda não há profissionais cadastrados nesta região.</Text>}
-          <View style={professionals.length ? styles.nearbyCard : undefined}>{(isExpanded ? professionals : professionals.slice(0, 4)).map(professional => <ProfessionalDiscoveryCard key={professional.id} professional={professional} onPress={() => navigation.navigate('Professional', { professionalId: professional.id })} />)}</View>
+          <View style={professionals.length ? styles.nearbyCard : undefined}>{(professionals.slice(0, isExpanded ? 8 : 4)).map(professional => <ProfessionalDiscoveryCard key={professional.id} professional={professional} onPress={() => navigation.navigate('Professional', { professionalId: professional.id })} />)}</View>
         </View>
+        </>}
         <View style={styles.openRequest}>
           <Text style={styles.openRequestTitle}>Não achou quem procura?</Text>
           <Text style={styles.openRequestText}>Descreva o serviço uma vez e receba propostas de quem atende sua região.</Text>
@@ -351,6 +377,11 @@ function resolveGreeting() {
   return 'Boa noite';
 }
 
+/** Espera a resposta por um tempo limitado; se demorar ou falhar, segue com o valor alternativo. */
+function settleWithin<Value>(promise: Promise<Value>, milliseconds: number, fallback: Value): Promise<Value> {
+  return Promise.race([promise.catch(() => fallback), new Promise<Value>(resolve => setTimeout(() => resolve(fallback), milliseconds))]);
+}
+
 function createNearbyRegion(latitude: number, longitude: number): RegionalMapRegion {
   return { latitude, longitude, latitudeDelta: 0.7, longitudeDelta: 0.7 };
 }
@@ -364,17 +395,16 @@ const styles = StyleSheet.create({
   cityText: { flexShrink: 1, color: colors.text, fontSize: 14, fontWeight: '500' },
   notificationButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   notificationDot: { position: 'absolute', top: 10, right: 11, width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.danger },
-  pickerBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 45, 45, 0.4)' },
+  pickerBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
   pickerSheet: { gap: 14, paddingHorizontal: 20, paddingTop: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.surface },
   pickerTitle: { color: colors.text, fontSize: 20, fontWeight: '600' },
-  pickerInput: { minHeight: 52, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, color: colors.text, fontSize: 16, backgroundColor: colors.background },
+  pickerInput: { minHeight: 52, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, borderColor: colors.fieldBorder, color: colors.text, fontSize: 16, backgroundColor: colors.background },
   pickerError: { color: colors.danger, fontSize: 13 },
   pickerLocation: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   pickerLocationText: { color: colors.primary, fontSize: 15, fontWeight: '600' },
   exploreButtonContainer: { position: 'absolute', right: 16 },
-  exploreButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 6, borderRadius: 22, backgroundColor: colors.text, boxShadow: shadows.float },
+  exploreButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.primary, boxShadow: shadows.float },
   exploreTitle: { color: colors.white, fontSize: 14, fontWeight: '500' },
-  exploreCount: { minWidth: 32, height: 32, lineHeight: 32, borderRadius: 16, overflow: 'hidden', textAlign: 'center', color: colors.text, backgroundColor: colors.white, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   sheet: {
     position: 'absolute',
     right: 0,
@@ -406,9 +436,9 @@ const styles = StyleSheet.create({
   seeAll: { color: colors.textMuted, fontSize: 14, fontWeight: '500' },
   bleed: { flexGrow: 0, marginHorizontal: -20 },
   tiles: { gap: 10, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 14 },
-  tile: { width: 132, height: 124, justifyContent: 'space-between', padding: 14, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
-  tileIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: colors.primarySoft },
-  tileName: { color: colors.text, fontSize: 13, lineHeight: 16, fontWeight: '500' },
+  tile: { width: 142, height: 140, justifyContent: 'space-between', padding: 12, borderRadius: 20, backgroundColor: colors.surface, boxShadow: shadows.card },
+  tileName: { color: colors.text, fontSize: 14, lineHeight: 18, fontWeight: '500' },
+  failed: { borderRadius: 24, backgroundColor: colors.surface, boxShadow: shadows.card },
   nearbyCard: { paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.surface, boxShadow: shadows.card },
   emptyNearby: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
   openRequest: { gap: 8, padding: 20, borderRadius: 24, backgroundColor: colors.primaryStrong, boxShadow: shadows.lift },

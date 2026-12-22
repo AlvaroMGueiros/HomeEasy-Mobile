@@ -18,6 +18,8 @@ export interface RegionalMapPoint extends RegionalMapCoordinate {
 export interface RegionalMapRegion extends RegionalMapCoordinate {
   latitudeDelta: number;
   longitudeDelta: number;
+  /** Verdadeiro só quando a posição veio do aparelho. Cidade escolhida não é "sua localização". */
+  isUserLocation?: boolean;
 }
 
 function resolveMapZoom(region: RegionalMapRegion) {
@@ -31,7 +33,7 @@ function resolveMapZoom(region: RegionalMapRegion) {
   return 13;
 }
 
-export function buildRegionalMapHtml(region: RegionalMapRegion, points: RegionalMapPoint[], showZoomControls = true, compactMarkers = false, centerLabel = 'Sua localização') {
+export function buildRegionalMapHtml(region: RegionalMapRegion, points: RegionalMapPoint[], showZoomControls = true, compactMarkers = false, centerLabel = region.isUserLocation ? 'Sua localização' : '') {
   const payload = JSON.stringify({ region, points, centerLabel }).replaceAll('<', '\\u003c');
   return `<!doctype html>
 <html lang="pt-BR">
@@ -57,7 +59,7 @@ export function buildRegionalMapHtml(region: RegionalMapRegion, points: Regional
       .professional-pin span { transform: rotate(-45deg); font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
       .professional-marker:focus-visible { outline: 2px solid ${colors.primaryStrong}; outline-offset: 3px; border-radius: 16px; }
       .location-marker { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: ${colors.mapLocationHalo}; box-shadow: inset 0 0 0 1px ${colors.coverLine}; }
-      .location-dot { box-sizing: border-box; width: 22px; height: 22px; border: 3px solid ${colors.white}; border-radius: 50%; background: ${colors.accent}; box-shadow: 0 2px 6px ${colors.mapShadow}; }
+      .location-dot { box-sizing: border-box; width: 22px; height: 22px; border: 3px solid ${colors.white}; border-radius: 50%; background: ${colors.primary}; box-shadow: 0 2px 6px ${colors.mapShadow}; }
       ${compactMarkers ? '.leaflet-bottom.leaflet-left .leaflet-control-attribution { margin: 0 0 26px 12px; border-radius: 4px; }' : ''}
     </style>
   </head>
@@ -100,7 +102,7 @@ export function buildRegionalMapHtml(region: RegionalMapRegion, points: Regional
         tiles.addTo(map);
         var centerPopup = document.createElement('div');
         centerPopup.textContent = payload.centerLabel;
-        L.marker([payload.region.latitude, payload.region.longitude], {
+        if (payload.centerLabel) L.marker([payload.region.latitude, payload.region.longitude], {
           icon: L.divIcon({ className: '', html: '<div class="location-marker"><span class="location-dot"></span></div>', iconSize: [64, 64], iconAnchor: [32, 32] }),
           title: payload.centerLabel,
           zIndexOffset: -100

@@ -33,7 +33,7 @@ export function HighlightPhotoPicker({ photos, selectedIds, disabled, onSelect }
 const styles = StyleSheet.create({
   container: { borderWidth: 1, borderColor: colors.border, borderRadius: 16, overflow: 'hidden' },
   trigger: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12, minHeight: 76 },
-  icon: { backgroundColor: colors.successSoft, width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  icon: { backgroundColor: colors.primarySoft, width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, gap: 4 }, title: { color: colors.text, fontSize: 14, fontWeight: '700' }, subtitle: { color: colors.textMuted, fontSize: 12 },
   photos: { gap: 10, padding: 14, paddingTop: 0 }, photo: { width: 112, height: 112, borderRadius: 12, overflow: 'hidden', borderWidth: 2, borderColor: colors.border }, selected: { borderColor: colors.primary },
   image: { width: '100%', height: '100%', backgroundColor: colors.primarySoft }, check: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.surface },

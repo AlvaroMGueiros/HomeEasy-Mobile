@@ -63,7 +63,7 @@ export function CreateHighlightScreen() {
   const photos = professional?.portfolioPhotos || [];
   if (loading) return <Screen><StateView loading message="Carregando seu portfólio..." /></Screen>;
   if (!professional || !photos.length || !activeServices.length) return <Screen>
-    <StateView icon="image" title="Prepare seu perfil" message={error || 'Adicione fotos ao portfólio e cadastre pelo menos um serviço para publicar.'} />
+    <StateView art="quadro" title="Prepare seu perfil" message={error || 'Adicione fotos ao portfólio e cadastre pelo menos um serviço para publicar.'} />
     <AppButton label="Editar meu perfil profissional" onPress={() => navigation.navigate('EditProfile', { section: ProfileEditorSection.Professional })} />
   </Screen>;
 

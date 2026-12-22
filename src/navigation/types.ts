@@ -23,7 +23,7 @@ export type RootStackParamList = {
   ProfessionalReviews: { professionalId: string; professionalName: string };
   RegionalMap: undefined;
   ServiceAddressMap: { address?: string; city: string; state: string };
-  CityProfessionals: { city: string; state: string };
+  CityProfessionals: { city: string; state: string; near?: { latitude: number; longitude: number } };
   RequestForm: { serviceId: string; serviceName: string; professionalId?: string; sourceOrderId?: string };
   RequestDetail: { requestId: string };
   ProposalForm: { requestId: string; serviceName: string };

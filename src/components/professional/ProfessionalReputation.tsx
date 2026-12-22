@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../ui/AppText';
 import { colors } from '../../theme/colors';
 import { Professional, ProfessionalVerificationStatus } from '../../types/api';
+import { formatCount } from '../../utils/number';
 import { resolveProfessionalVerification } from '../../utils/professionalVerification';
 
 interface ProfessionalReputationProps {
@@ -24,7 +25,7 @@ export function ProfessionalReputation({ professional, compact = false }: Profes
     <View style={styles.metrics}>
       <Text style={[styles.rating, !metrics?.averageRating && styles.ratingEmpty]}>{metrics?.averageRating ? `★ ${metrics.averageRating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} em ${metrics.verifiedReviewCount || 0} ${(metrics.verifiedReviewCount || 0) === 1 ? 'avaliação' : 'avaliações'}` : 'Novo profissional, sem avaliações'}</Text>
       {!compact && <>
-        <Text style={styles.metric}>{metrics?.completedServices || 0} serviços concluídos</Text>
+        <Text style={styles.metric}>{formatCount(metrics?.completedServices || 0, 'serviço concluído', 'serviços concluídos')}</Text>
         {metrics?.averageResponseMinutes !== null && metrics?.averageResponseMinutes !== undefined && <Text style={styles.metric}>Resposta média: {metrics.averageResponseMinutes} min</Text>}
         {metrics?.responseRate !== null && metrics?.responseRate !== undefined && <Text style={styles.metric}>{metrics.responseRate}% de respostas</Text>}
         {metrics?.cancellationRate !== null && metrics?.cancellationRate !== undefined && <Text style={styles.metric}>{metrics.cancellationRate}% de cancelamentos</Text>}
